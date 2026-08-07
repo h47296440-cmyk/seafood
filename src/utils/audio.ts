@@ -42,6 +42,26 @@ export const soundManager = {
     osc.stop(ctx.currentTime + 0.05);
   },
 
+  playLevelUp() {
+    if (isMuted) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(440, now);
+    osc.frequency.setValueAtTime(554.37, now + 0.08);
+    osc.frequency.setValueAtTime(659.25, now + 0.16);
+    osc.frequency.setValueAtTime(880, now + 0.24);
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.35);
+  },
+
   playWheelRotate() {
     if (isMuted) return;
     const ctx = getAudioContext();

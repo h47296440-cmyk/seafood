@@ -24,6 +24,22 @@ import { VersionModal } from './components/VersionModal';
 import { CoinShopModal } from './components/CoinShopModal';
 import { SellCreaturesModal } from './components/SellCreaturesModal';
 
+// 20 Feature Modals
+import { GeneLabModal } from './components/GeneLabModal';
+import { DarkAuctionModal } from './components/DarkAuctionModal';
+import { RaidBattleModal } from './components/RaidBattleModal';
+import { CasinoModal } from './components/CasinoModal';
+import { EndlessTowerModal } from './components/EndlessTowerModal';
+import { RebirthModal } from './components/RebirthModal';
+import { EquipmentModal } from './components/EquipmentModal';
+import { GourmetKitchenModal } from './components/GourmetKitchenModal';
+import { AquariumModal } from './components/AquariumModal';
+import { ExpeditionModal } from './components/ExpeditionModal';
+import { PvpArenaModal } from './components/PvpArenaModal';
+import { DisassemblerModal } from './components/DisassemblerModal';
+import { ArtifactsModal } from './components/ArtifactsModal';
+import { DevilPactModal } from './components/DevilPactModal';
+
 export default function App() {
   const [playerState, setPlayerState] = useState<PlayerState>(() => loadPlayerState());
   const [activeTab, setActiveTab] = useState<TabType>('home');
@@ -33,6 +49,170 @@ export default function App() {
   );
   const [showCoinShopModal, setShowCoinShopModal] = useState(false);
   const [showSellModal, setShowSellModal] = useState(false);
+  const [activeModal, setActiveModal] = useState<string | null>(null);
+
+  // Feature Callbacks for 20 Features
+  const handleUpdateCreatureMutations = (instanceId: string, mutation: string, coinCost: number) => {
+    updateState((prev) => ({
+      ...prev,
+      coins: prev.coins - coinCost,
+      inventory: prev.inventory.map((c) => {
+        if (c.instanceId === instanceId) {
+          const muts = c.mutations || [];
+          return {
+            ...c,
+            mutations: muts.includes(mutation) ? muts : [...muts, mutation],
+          };
+        }
+        return c;
+      }),
+    }));
+  };
+
+  const handleWinAuction = (itemType: string, rewardValue: any, cost: number) => {
+    updateState((prev) => {
+      let nextCoins = prev.coins - cost;
+      let nextTickets = { ...prev.tickets! };
+      let nextInventory = [...prev.inventory];
+
+      if (rewardValue.rewardType === 'ex_tickets') {
+        nextTickets.exTicket += rewardValue.rewardAmount || 1;
+      } else if (rewardValue.rewardType === 'coins') {
+        nextCoins += rewardValue.rewardAmount || 500000;
+      } else if (rewardValue.rewardType === 'creature') {
+        nextInventory.push(createPlayerCreatureInstance(rewardValue.baseId, 10));
+      }
+
+      return {
+        ...prev,
+        coins: nextCoins,
+        tickets: nextTickets,
+        inventory: nextInventory,
+      };
+    });
+  };
+
+  const handleFinishRaidAttack = (damageDealt: number) => {
+    updateState((prev) => {
+      const currentHp = prev.raidBossHp ?? 2000000;
+      const nextHp = Math.max(0, currentHp - damageDealt);
+      const nextDamage = (prev.raidTotalDamage ?? 0) + damageDealt;
+      return {
+        ...prev,
+        raidBossHp: nextHp,
+        raidTotalDamage: nextDamage,
+        coins: prev.coins + Math.floor(damageDealt / 2),
+      };
+    });
+  };
+
+  const handleUpdateCoins = (amount: number) => {
+    updateState((prev) => ({
+      ...prev,
+      coins: Math.max(0, prev.coins + amount),
+    }));
+  };
+
+  const handleClearTowerFloor = (floorCleared: number) => {
+    updateState((prev) => ({
+      ...prev,
+      towerFloor: floorCleared + 1,
+      towerHighFloor: Math.max(prev.towerHighFloor || 1, floorCleared + 1),
+      coins: prev.coins + floorCleared * 5000,
+      pearls: prev.pearls + floorCleared * 200,
+    }));
+  };
+
+  const handleRebirthCreature = (instanceId: string) => {
+    updateState((prev) => ({
+      ...prev,
+      inventory: prev.inventory.map((c) => {
+        if (c.instanceId === instanceId) {
+          const currentRebirth = c.rebirthCount || 0;
+          return {
+            ...c,
+            level: 1,
+            exp: 0,
+            rebirthCount: currentRebirth + 1,
+          };
+        }
+        return c;
+      }),
+    }));
+  };
+
+  const handleEquipItem = (creatureInstanceId: string, slotIndex: number, equipId: string) => {
+    updateState((prev) => ({
+      ...prev,
+      inventory: prev.inventory.map((c) => {
+        if (c.instanceId === creatureInstanceId) {
+          const eq = c.equipments ? [...c.equipments] : [null, null, null];
+          eq[slotIndex] = equipId;
+          return { ...c, equipments: eq };
+        }
+        return c;
+      }),
+    }));
+  };
+
+  const handleCookRecipe = (expAmount: number) => {
+    updateState((prev) => ({
+      ...prev,
+      inventory: prev.inventory.map((c) => ({
+        ...c,
+        exp: c.exp + expAmount,
+      })),
+    }));
+  };
+
+  const handleCollectIdleCoins = (amount: number) => {
+    updateState((prev) => ({
+      ...prev,
+      coins: prev.coins + amount,
+      aquariumLastCollected: Date.now(),
+    }));
+  };
+
+  const handleStartExpedition = (expName: string) => {
+    updateState((prev) => ({
+      ...prev,
+      coins: prev.coins + 20000,
+    }));
+  };
+
+  const handleWinPvpBattle = (pointsEarned: number) => {
+    updateState((prev) => ({
+      ...prev,
+      pvpPoints: (prev.pvpPoints || 1000) + pointsEarned,
+      pvpWins: (prev.pvpWins || 0) + 1,
+      coins: prev.coins + 15000,
+    }));
+  };
+
+  const handleDisassembleCreature = (instanceId: string) => {
+    updateState((prev) => ({
+      ...prev,
+      inventory: prev.inventory.filter((c) => c.instanceId !== instanceId),
+      tickets: {
+        ...prev.tickets!,
+        srTicket: (prev.tickets?.srTicket || 0) + 1,
+      },
+    }));
+  };
+
+  const handleUnlockArtifact = (artId: string) => {
+    updateState((prev) => ({
+      ...prev,
+      artifactsUnlocked: [...(prev.artifactsUnlocked || []), artId],
+    }));
+  };
+
+  const handleSetDevilPact = (pact: 'blood' | 'phoenix' | 'tyrant' | null) => {
+    updateState((prev) => ({
+      ...prev,
+      devilPact: pact,
+    }));
+  };
 
   // Auto-save player state on state updates
   useEffect(() => {
@@ -538,6 +718,7 @@ export default function App() {
             playerState={playerState}
             onUpdateTeam={handleUpdateTeam}
             onNavigateTab={(tab) => setActiveTab(tab)}
+            onOpenModal={(m) => setActiveModal(m)}
           />
         )}
 
@@ -614,6 +795,119 @@ export default function App() {
           playerState={playerState}
           onClaimQuest={handleClaimQuest}
           onClose={() => setShowQuestModal(false)}
+        />
+      )}
+
+      {/* 20 Feature Modals */}
+      {activeModal === 'gene_lab' && (
+        <GeneLabModal
+          playerState={playerState}
+          onUpdateMutations={handleUpdateCreatureMutations}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'dark_auction' && (
+        <DarkAuctionModal
+          playerState={playerState}
+          onWinAuction={handleWinAuction}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'raid' && (
+        <RaidBattleModal
+          playerState={playerState}
+          onFinishRaidAttack={handleFinishRaidAttack}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'casino' && (
+        <CasinoModal
+          playerState={playerState}
+          onUpdateCoins={handleUpdateCoins}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'tower' && (
+        <EndlessTowerModal
+          playerState={playerState}
+          onClearFloor={handleClearTowerFloor}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'rebirth' && (
+        <RebirthModal
+          playerState={playerState}
+          onRebirthCreature={handleRebirthCreature}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'equipment' && (
+        <EquipmentModal
+          playerState={playerState}
+          onEquipItem={handleEquipItem}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'kitchen' && (
+        <GourmetKitchenModal
+          playerState={playerState}
+          onCookRecipe={handleCookRecipe}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'aquarium' && (
+        <AquariumModal
+          playerState={playerState}
+          onCollectIdleCoins={handleCollectIdleCoins}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'expedition' && (
+        <ExpeditionModal
+          playerState={playerState}
+          onStartExpedition={handleStartExpedition}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'pvp' && (
+        <PvpArenaModal
+          playerState={playerState}
+          onWinPvpBattle={handleWinPvpBattle}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'disassembler' && (
+        <DisassemblerModal
+          playerState={playerState}
+          onDisassembleCreature={handleDisassembleCreature}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'artifacts' && (
+        <ArtifactsModal
+          playerState={playerState}
+          onUnlockArtifact={handleUnlockArtifact}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'devil_pact' && (
+        <DevilPactModal
+          playerState={playerState}
+          onSetDevilPact={handleSetDevilPact}
+          onClose={() => setActiveModal(null)}
         />
       )}
 

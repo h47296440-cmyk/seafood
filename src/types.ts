@@ -16,6 +16,32 @@ export interface SpecialTrait {
   };
 }
 
+export interface CreaturePersonality {
+  id: string;
+  name: string;        // e.g. "暴れん坊", "鉄壁", "電光石火", "強欲", "ド根性"
+  desc: string;
+  atkMod: number;      // e.g. 1.2
+  hpMod: number;
+  defMod: number;
+  spdMod: number;
+  coinMod: number;
+}
+
+export interface EquipmentItem {
+  id: string;
+  name: string;
+  description: string;
+  rarity: Rarity;
+  iconSymbol: string;
+  statBonus: {
+    atk?: number;
+    hp?: number;
+    def?: number;
+    spd?: number;
+    critChance?: number;
+  };
+}
+
 export interface BaseCreature {
   id: string;
   name: string;
@@ -56,6 +82,12 @@ export interface PlayerCreature {
   specialTrait?: SpecialTrait; // Fusion/Mutation special feature
   isLocked?: boolean;
   acquiredAt: number;
+  
+  // New 20 Feature Enhancements
+  mutations?: string[]; // e.g. ['vampire', 'gigant', 'frenzy']
+  rebirthCount?: number; // 0 to 5
+  personality?: CreaturePersonality;
+  equipments?: (string | null)[]; // Up to 3 equipment instance IDs
 }
 
 export interface FoodItem {
@@ -81,6 +113,17 @@ export interface CultivationSlot {
   foodId: string | null;
   startTime: number | null; // timestamp
   duration: number; // in seconds
+  isComplete: boolean;
+}
+
+export interface PlayerExpedition {
+  id: string;
+  name: string;
+  durationMinutes: number;
+  startTime: number;
+  assignedCreatureIds: string[];
+  rewardType: 'coins' | 'pearls' | 'ticket' | 'equips';
+  rewardAmount: number;
   isComplete: boolean;
 }
 
@@ -149,6 +192,30 @@ export interface PlayerState {
   quests: Quest[];
   lastLoginDate: string;
   lastVersionSeen?: string;
+
+  // New 20 Feature Persistent Fields
+  equipmentInventory?: {
+    instanceId: string;
+    equipmentId: string;
+    level: number;
+  }[];
+  artifactsUnlocked?: string[]; // list of unlocked relic IDs
+  pvpPoints?: number;
+  pvpWins?: number;
+  aquariumDecor?: string; // background theme ID
+  aquariumLastCollected?: number; // timestamp
+  expeditions?: PlayerExpedition[];
+  recycledShards?: {
+    geneShard: number;
+    elemOrb: number;
+    ticketShard: number;
+  };
+  devilPact?: 'blood' | 'phoenix' | 'tyrant' | null;
+  towerFloor?: number;
+  towerHighFloor?: number;
+  raidBossHp?: number;
+  raidTotalDamage?: number;
+  emergencyEventTime?: number | null; // emergency Kaiju timer
 }
 
 export interface GachaResult {
@@ -158,3 +225,4 @@ export interface GachaResult {
   foodAmount?: number;
   isNew: boolean;
 }
+
