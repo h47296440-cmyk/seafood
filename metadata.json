@@ -1,0 +1,6 @@
+{
+  "name": "シーフードロワイヤル",
+  "description": "海の生物を育成・合体進化させて妖怪ウォッチ風バトルに挑む海洋モンスターRPG！ガチャ・培養所・図鑑機能も完全搭載！",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
