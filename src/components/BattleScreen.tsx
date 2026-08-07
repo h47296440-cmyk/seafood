@@ -301,7 +301,7 @@ export const BattleScreen: React.FC<Props> = ({
         const frontLiving = activeFrontIds.filter(
           (id) => id && currTeam[id] && currTeam[id].currentHp > 0
         );
-        const totalLiving = Object.values(currTeam).filter((c) => c.currentHp > 0).length;
+        const totalLiving = Object.values(currTeam).filter((c) => (c as BattleCreatureState).currentHp > 0).length;
 
         if (frontLiving.length === 0 && totalLiving > 0) {
           // Auto-rotate wheel forward to bring next living member to front!

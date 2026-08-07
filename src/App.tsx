@@ -17,14 +17,22 @@ import { BattleScreen } from './components/BattleScreen';
 import { FeedingScreen } from './components/FeedingScreen';
 import { FusionScreen } from './components/FusionScreen';
 import { CultivationScreen } from './components/CultivationScreen';
-import { GachaScreen } from './components/GachaScreen';
+import { GachaScreen, GachaBannerType } from './components/GachaScreen';
 import { CodexScreen } from './components/CodexScreen';
 import { QuestModal } from './components/QuestModal';
+import { VersionModal } from './components/VersionModal';
+import { CoinShopModal } from './components/CoinShopModal';
+import { SellCreaturesModal } from './components/SellCreaturesModal';
 
 export default function App() {
   const [playerState, setPlayerState] = useState<PlayerState>(() => loadPlayerState());
   const [activeTab, setActiveTab] = useState<TabType>('home');
   const [showQuestModal, setShowQuestModal] = useState(false);
+  const [showVersionModal, setShowVersionModal] = useState<boolean>(
+    () => playerState.lastVersionSeen !== '2.0'
+  );
+  const [showCoinShopModal, setShowCoinShopModal] = useState(false);
+  const [showSellModal, setShowSellModal] = useState(false);
 
   // Auto-save player state on state updates
   useEffect(() => {
@@ -38,6 +46,15 @@ export default function App() {
       savePlayerState(next);
       return next;
     });
+  };
+
+  // Close Version Modal
+  const handleCloseVersionModal = () => {
+    setShowVersionModal(false);
+    updateState((prev) => ({
+      ...prev,
+      lastVersionSeen: '2.0',
+    }));
   };
 
   // Helper to progress quest progress
@@ -106,6 +123,8 @@ export default function App() {
     });
 
     triggerQuestProgress('q_battle_win');
+    triggerQuestProgress('q_beginner_win');
+    triggerQuestProgress('q_battle_win_5');
   };
 
   // Consume food item in battle treat throw
@@ -153,6 +172,8 @@ export default function App() {
     }));
 
     triggerQuestProgress('q_feed');
+    triggerQuestProgress('q_beginner_feed');
+    triggerQuestProgress('q_feed_10');
   };
 
   // Fuse / Cross-breed Evolution Handler
@@ -198,6 +219,48 @@ export default function App() {
     });
 
     triggerQuestProgress('q_fusion');
+    triggerQuestProgress('q_beginner_fusion');
+    triggerQuestProgress('q_fusion_3');
+  };
+
+  // Sell Creatures Handler
+  const handleSellCreatures = (
+    instanceIds: string[],
+    totalCoinsGained: number,
+    totalPearlsGained: number
+  ) => {
+    updateState((prev) => {
+      const nextInventory = prev.inventory.filter((c) => !instanceIds.includes(c.instanceId));
+      const nextTeam = prev.team.map((id) => (id && instanceIds.includes(id) ? null : id));
+
+      return {
+        ...prev,
+        coins: prev.coins + totalCoinsGained,
+        pearls: prev.pearls + totalPearlsGained,
+        inventory: nextInventory,
+        team: nextTeam,
+      };
+    });
+
+    triggerQuestProgress('q_sell_fish', instanceIds.length);
+  };
+
+  // Buy Creature Handler (Coin Shop)
+  const handleBuyCreature = (baseId: string, coinCost: number) => {
+    updateState((prev) => {
+      if (prev.coins < coinCost) return prev;
+      const newCreature = createPlayerCreatureInstance(baseId, 1);
+      const nextCodex = prev.codexCaptured.includes(baseId)
+        ? prev.codexCaptured
+        : [...prev.codexCaptured, baseId];
+
+      return {
+        ...prev,
+        coins: prev.coins - coinCost,
+        inventory: [...prev.inventory, newCreature],
+        codexCaptured: nextCodex,
+      };
+    });
   };
 
   // Cultivation Tank Start & Harvest
@@ -253,6 +316,8 @@ export default function App() {
     });
 
     triggerQuestProgress('q_cultivate');
+    triggerQuestProgress('q_beginner_cultivate');
+    triggerQuestProgress('q_cultivate_5');
   };
 
   const handleUnlockSlot = (slotId: number) => {
@@ -269,21 +334,33 @@ export default function App() {
     }));
   };
 
-  // Gacha Handler
-  const handleExecuteGacha = (count: number, bannerType = 'normal') => {
+  // Gacha Handler with Ticket Support
+  const handleExecuteGacha = (count: number, bannerType: GachaBannerType = 'normal') => {
     let singleCost = 300;
     let foodThreshold = 0.3; // 30% food, 70% creature
+    const isTicketPull = bannerType.startsWith('ticket_');
 
-    if (bannerType === 'ex_legend') {
-      singleCost = 600;
-      foodThreshold = 0.1; // 10% food, 90% creature
-    } else if (bannerType === 'food_spec') {
-      singleCost = 200;
-      foodThreshold = 0.7; // 70% food, 30% creature
+    let currentTickets = {
+      normalTicket: playerState.tickets?.normalTicket || 0,
+      srTicket: playerState.tickets?.srTicket || 0,
+      exTicket: playerState.tickets?.exTicket || 0,
+    };
+
+    if (isTicketPull) {
+      if (bannerType === 'ticket_sr' && currentTickets.srTicket < count) return null;
+      if (bannerType === 'ticket_ex' && currentTickets.exTicket < count) return null;
+      if (bannerType === 'ticket_normal' && currentTickets.normalTicket < count) return null;
+    } else {
+      if (bannerType === 'ex_legend') {
+        singleCost = 600;
+        foodThreshold = 0.1;
+      } else if (bannerType === 'food_spec') {
+        singleCost = 200;
+        foodThreshold = 0.7;
+      }
+      const cost = count * singleCost;
+      if (playerState.pearls < cost) return null;
     }
-
-    const cost = count * singleCost;
-    if (playerState.pearls < cost) return null;
 
     const results: GachaResult[] = [];
     const allCreatureKeys = Object.keys(CREATURE_DATABASE);
@@ -296,19 +373,31 @@ export default function App() {
     let nextCodexFoods = [...playerState.codexFoods];
 
     for (let i = 0; i < count; i++) {
-      const rollType = Math.random();
-      if (rollType > foodThreshold) {
-        // Creature Gacha Roll
-        const rarityRoll = Math.random();
+      let isCreatureRoll = Math.random() > foodThreshold;
+      if (bannerType === 'ticket_sr' || bannerType === 'ticket_ex') {
+        isCreatureRoll = true; // 100% creature
+      }
+
+      if (isCreatureRoll) {
         let targetRarity: string = 'C';
 
-        if (bannerType === 'ex_legend') {
+        if (bannerType === 'ticket_ex') {
+          targetRarity = 'EX';
+        } else if (bannerType === 'ticket_sr') {
+          const srRoll = Math.random();
+          if (srRoll < 0.15) targetRarity = 'EX';
+          else if (srRoll < 0.40) targetRarity = 'SSR';
+          else if (srRoll < 0.70) targetRarity = 'UR';
+          else targetRarity = 'SR';
+        } else if (bannerType === 'ex_legend') {
+          const rarityRoll = Math.random();
           if (rarityRoll < 0.08) targetRarity = 'EX';
           else if (rarityRoll < 0.20) targetRarity = 'SSR';
           else if (rarityRoll < 0.45) targetRarity = 'UR';
           else if (rarityRoll < 0.80) targetRarity = 'SR';
           else targetRarity = 'R';
         } else {
+          const rarityRoll = Math.random();
           if (rarityRoll < 0.02) targetRarity = 'SSR';
           else if (rarityRoll < 0.08) targetRarity = 'UR';
           else if (rarityRoll < 0.25) targetRarity = 'SR';
@@ -335,7 +424,6 @@ export default function App() {
           isNew,
         });
       } else {
-        // Food Gacha Roll
         const randomFoodId = allFoodKeys[Math.floor(Math.random() * allFoodKeys.length)];
         const foodSpec = FOOD_DATABASE[randomFoodId];
         const isNew = !nextUnlockedFoods.includes(randomFoodId);
@@ -354,19 +442,35 @@ export default function App() {
       }
     }
 
-    updateState((prev) => ({
-      ...prev,
-      pearls: prev.pearls - cost,
-      inventory: nextInventory,
-      codexCaptured: nextCodex,
-      foods: nextFoods,
-      unlockedFoodIds: nextUnlockedFoods,
-      codexFoods: nextCodexFoods,
-    }));
+    updateState((prev) => {
+      let nextPearls = prev.pearls;
+      let nextTickets = { ...currentTickets };
+
+      if (isTicketPull) {
+        if (bannerType === 'ticket_sr') nextTickets.srTicket -= count;
+        if (bannerType === 'ticket_ex') nextTickets.exTicket -= count;
+        if (bannerType === 'ticket_normal') nextTickets.normalTicket -= count;
+      } else {
+        nextPearls -= count * singleCost;
+      }
+
+      return {
+        ...prev,
+        pearls: nextPearls,
+        tickets: nextTickets,
+        inventory: nextInventory,
+        codexCaptured: nextCodex,
+        foods: nextFoods,
+        unlockedFoodIds: nextUnlockedFoods,
+        codexFoods: nextCodexFoods,
+      };
+    });
 
     triggerQuestProgress('q_gacha');
+    triggerQuestProgress('q_beginner_gacha');
+    triggerQuestProgress('q_gacha_5');
 
-    return { results, cost };
+    return { results, cost: isTicketPull ? 0 : count * singleCost };
   };
 
   // Claim Quest Reward
@@ -377,14 +481,23 @@ export default function App() {
 
       let nextCoins = prev.coins;
       let nextPearls = prev.pearls;
+      let nextTickets = {
+        normalTicket: prev.tickets?.normalTicket || 0,
+        srTicket: prev.tickets?.srTicket || 0,
+        exTicket: prev.tickets?.exTicket || 0,
+      };
 
       if (quest.rewardType === 'coins') nextCoins += quest.rewardAmount;
       if (quest.rewardType === 'pearls') nextPearls += quest.rewardAmount;
+      if (quest.rewardType === 'ticket_sr') nextTickets.srTicket += quest.rewardAmount;
+      if (quest.rewardType === 'ticket_ex') nextTickets.exTicket += quest.rewardAmount;
+      if (quest.rewardType === 'ticket_normal') nextTickets.normalTicket += quest.rewardAmount;
 
       return {
         ...prev,
         coins: nextCoins,
         pearls: nextPearls,
+        tickets: nextTickets,
         quests: prev.quests.map((q) => {
           if (q.id === questId) return { ...q, isClaimed: true };
           return q;
@@ -413,6 +526,8 @@ export default function App() {
       <HeaderBar
         playerState={playerState}
         onOpenQuests={() => setShowQuestModal(true)}
+        onOpenCoinShop={() => setShowCoinShopModal(true)}
+        onOpenSell={() => setShowSellModal(true)}
         onResetData={handleResetData}
       />
 
@@ -469,6 +584,29 @@ export default function App() {
           <CodexScreen playerState={playerState} />
         )}
       </main>
+
+      {/* Version Popup Modal */}
+      {showVersionModal && (
+        <VersionModal onClose={handleCloseVersionModal} />
+      )}
+
+      {/* Coin Shop Modal */}
+      {showCoinShopModal && (
+        <CoinShopModal
+          playerState={playerState}
+          onBuyCreature={handleBuyCreature}
+          onClose={() => setShowCoinShopModal(false)}
+        />
+      )}
+
+      {/* Sell Modal */}
+      {showSellModal && (
+        <SellCreaturesModal
+          playerState={playerState}
+          onSellCreatures={handleSellCreatures}
+          onClose={() => setShowSellModal(false)}
+        />
+      )}
 
       {/* Quest Modal */}
       {showQuestModal && (

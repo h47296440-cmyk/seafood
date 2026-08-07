@@ -7,7 +7,7 @@ import { soundManager } from '../utils/audio';
 import confetti from 'canvas-confetti';
 import { Gift, Sparkles, HelpCircle } from 'lucide-react';
 
-export type GachaBannerType = 'normal' | 'ex_legend' | 'food_spec';
+export type GachaBannerType = 'normal' | 'ex_legend' | 'food_spec' | 'ticket_sr' | 'ticket_ex' | 'ticket_normal';
 
 interface Props {
   playerState: PlayerState;
@@ -19,6 +19,8 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
   const [isPullingAnimation, setIsPullingAnimation] = useState(false);
   const [pullResultsModal, setPullResultsModal] = useState<GachaResult[] | null>(null);
   const [showRatesModal, setShowRatesModal] = useState(false);
+
+  const tickets = playerState.tickets || { normalTicket: 0, srTicket: 0, exTicket: 0 };
 
   const getBannerDetails = () => {
     switch (selectedBanner) {
@@ -49,14 +51,23 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
           bgGradient: 'from-emerald-950 via-teal-950 to-slate-900 border-emerald-500/50',
           icon: '🧪',
         };
+      default:
+        return {
+          title: '深海ノーマルガチャ',
+          subtitle: '定番の魚類・エサが手に入る標準ガチャ！',
+          costSingle: 300,
+          costMulti: 3000,
+          bgGradient: 'from-sky-900 via-indigo-950 to-slate-900 border-sky-500/40',
+          icon: '🔮',
+        };
     }
   };
 
   const details = getBannerDetails();
 
-  const handlePullGacha = (count: number) => {
+  const handlePullGacha = (count: number, ticketType?: GachaBannerType) => {
     soundManager.playClick();
-    const outcome = onExecuteGacha(count, selectedBanner);
+    const outcome = onExecuteGacha(count, ticketType || selectedBanner);
     if (!outcome) return;
 
     soundManager.playGachaChime();
@@ -165,6 +176,66 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
           >
             <HelpCircle className="w-3.5 h-3.5" /> 提供割合・排出率
           </button>
+        </div>
+      </div>
+
+      {/* Special Ticket Summon Section */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-4 text-white space-y-3">
+        <h3 className="text-sm font-black text-amber-300 flex items-center justify-between">
+          <span className="flex items-center gap-1.5">🎟️ ガチャチケット専用召喚</span>
+        </h3>
+
+        <div className="grid grid-cols-1 gap-2 text-xs font-bold">
+          {/* SR+ Guaranteed Ticket */}
+          <div className="p-3 rounded-2xl bg-gradient-to-r from-purple-950/80 to-indigo-950/80 border border-purple-500/40 flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-black text-purple-300 flex items-center gap-1">
+                🎟️ SR以上確定ガチャチケット
+              </p>
+              <p className="text-[10px] text-slate-300 mt-0.5">所持数: <span className="text-amber-400 font-extrabold">{tickets.srTicket} 枚</span> (SR・UR・SSR・EXのみ出現)</p>
+            </div>
+            <button
+              disabled={tickets.srTicket <= 0 || isPullingAnimation}
+              onClick={() => handlePullGacha(1, 'ticket_sr')}
+              className="px-3 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-black text-xs shadow transition-all active:scale-95 disabled:opacity-30 shrink-0"
+            >
+              1枚消費して引く
+            </button>
+          </div>
+
+          {/* EX Guaranteed Ticket */}
+          <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-950/80 to-rose-950/80 border border-amber-500/50 flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-black text-amber-300 flex items-center gap-1">
+                👑 EX確定プレミアムチケット
+              </p>
+              <p className="text-[10px] text-slate-300 mt-0.5">所持数: <span className="text-amber-400 font-extrabold">{tickets.exTicket} 枚</span> (最高峰EX神獣確定！)</p>
+            </div>
+            <button
+              disabled={tickets.exTicket <= 0 || isPullingAnimation}
+              onClick={() => handlePullGacha(1, 'ticket_ex')}
+              className="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs shadow transition-all active:scale-95 disabled:opacity-30 shrink-0"
+            >
+              1枚消費して引く
+            </button>
+          </div>
+
+          {/* Normal Ticket */}
+          <div className="p-3 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-black text-sky-300 flex items-center gap-1">
+                🎫 通常ガチャチケット
+              </p>
+              <p className="text-[10px] text-slate-400 mt-0.5">所持数: <span className="text-sky-300 font-extrabold">{tickets.normalTicket} 枚</span></p>
+            </div>
+            <button
+              disabled={tickets.normalTicket <= 0 || isPullingAnimation}
+              onClick={() => handlePullGacha(1, 'ticket_normal')}
+              className="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow transition-all active:scale-95 disabled:opacity-30 shrink-0"
+            >
+              1枚消費して引く
+            </button>
+          </div>
         </div>
       </div>
 

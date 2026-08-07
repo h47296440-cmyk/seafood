@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="fishGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="50%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#ef4444" />
+    </linearGradient>
+    <linearGradient id="crownGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#eab308" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+  
+  <!-- Rounded Squircle BG -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" />
+  
+  <!-- Bubble Accents -->
+  <circle cx="100" cy="120" r="18" fill="#38bdf8" opacity="0.4" />
+  <circle cx="140" cy="80" r="10" fill="#38bdf8" opacity="0.3" />
+  <circle cx="410" cy="380" r="22" fill="#38bdf8" opacity="0.35" />
+  <circle cx="370" cy="420" r="12" fill="#38bdf8" opacity="0.25" />
+
+  <!-- Crown on Top -->
+  <path d="M 200 130 L 225 180 L 256 145 L 287 180 L 312 130 L 305 200 L 207 200 Z" fill="url(#crownGrad)" filter="url(#glow)" />
+  <circle cx="200" cy="125" r="7" fill="#ef4444" />
+  <circle cx="256" cy="140" r="8" fill="#3b82f6" />
+  <circle cx="312" cy="125" r="7" fill="#10b981" />
+
+  <!-- King Fish Body -->
+  <g filter="url(#glow)">
+    <!-- Tail Fin -->
+    <path d="M 120 280 C 70 200 60 360 120 280" fill="url(#fishGrad)" />
+    <path d="M 110 280 L 50 200 C 70 280 70 280 50 360 Z" fill="url(#fishGrad)" />
+
+    <!-- Main Body -->
+    <path d="M 120 280 C 180 160 380 180 440 280 C 380 380 180 400 120 280 Z" fill="url(#fishGrad)" />
+
+    <!-- Belly Accent -->
+    <path d="M 170 300 C 230 360 350 350 410 285 C 340 370 210 370 170 300 Z" fill="#fef08a" opacity="0.8" />
+
+    <!-- Eye -->
+    <circle cx="370" cy="250" r="24" fill="#ffffff" />
+    <circle cx="378" cy="248" r="14" fill="#0f172a" />
+    <circle cx="382" cy="244" r="5" fill="#ffffff" />
+
+    <!-- Smile -->
+    <path d="M 400 290 Q 380 310 360 295" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+
+    <!-- Pectoral Fin -->
+    <path d="M 260 290 Q 210 330 270 340 Q 290 310 260 290 Z" fill="#f97316" stroke="#fef08a" stroke-width="3" />
+  </g>
+</svg>

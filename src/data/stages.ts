@@ -1,128 +1,215 @@
 import { Stage } from '../types';
 
 export const STAGES_DATABASE: Stage[] = [
+  // エリア 1: サンゴ礁の浅瀬
   {
-    id: 'stage_1',
-    name: '浅瀬のサンゴ礁',
+    id: 'stage_1_1',
+    name: '1-1 サンゴ礁の入り口',
     area: 'エリア 1: 平和な沿岸',
     recommendedLevel: 1,
     enemies: [
-      { baseId: 'tuna_recruit', level: 1, captureChance: 0.6 },
-      { baseId: 'shrimp_boxer', level: 2, captureChance: 0.55 },
-      { baseId: 'scallop_shield', level: 2, captureChance: 0.5 },
+      { baseId: 'tuna_recruit', level: 1, captureChance: 0.7 },
+      { baseId: 'clownfish_star', level: 1, captureChance: 0.65 },
     ],
-    boss: {
-      baseId: 'puffer_bomb',
-      level: 4,
-      name: 'BOSS: 親分ハリセンボンボン',
-    },
-    rewards: {
-      coins: 300,
-      pearls: 50,
-      foodId: 'plankton',
-    },
+    boss: { baseId: 'shrimp_boxer', level: 2, name: 'BOSS: エビボクサー' },
+    rewards: { coins: 300, pearls: 50, foodId: 'plankton' },
   },
   {
-    id: 'stage_2',
-    name: '電撃の岩場ゾーン',
-    area: 'エリア 2: 荒波の岩場',
+    id: 'stage_1_2',
+    name: '1-2 陽だまりの藻場',
+    area: 'エリア 1: 平和な沿岸',
+    recommendedLevel: 3,
+    enemies: [
+      { baseId: 'sardine_swarm', level: 2, captureChance: 0.6 },
+      { baseId: 'scallop_shield', level: 3, captureChance: 0.55 },
+    ],
+    boss: { baseId: 'puffer_bomb', level: 4, name: 'BOSS: ハリセンボンボン' },
+    rewards: { coins: 500, pearls: 80, foodId: 'plankton' },
+  },
+  {
+    id: 'stage_1_3',
+    name: '1-3 サンゴの秘密基地',
+    area: 'エリア 1: 平和な沿岸',
     recommendedLevel: 5,
     enemies: [
-      { baseId: 'volt_eel', level: 5, captureChance: 0.45 },
-      { baseId: 'shrimp_boxer', level: 6, captureChance: 0.5 },
-      { baseId: 'squid_ninja', level: 7, captureChance: 0.4 },
+      { baseId: 'jellyfish_spark', level: 4, captureChance: 0.5 },
+      { baseId: 'octopus_painter', level: 5, captureChance: 0.45 },
     ],
-    boss: {
-      baseId: 'crab_gladiator',
-      level: 10,
-      name: 'BOSS: ズワイグラディエーター',
-    },
-    rewards: {
-      coins: 600,
-      pearls: 100,
-      foodId: 'krill',
-    },
+    boss: { baseId: 'volt_eel', level: 7, name: 'BOSS: シビレウナギ男爵' },
+    rewards: { coins: 800, pearls: 120, foodId: 'krill' },
+  },
+
+  // エリア 2: 荒波と電撃の岩場
+  {
+    id: 'stage_2_1',
+    name: '2-1 渦潮の回廊',
+    area: 'エリア 2: 荒波の岩場',
+    recommendedLevel: 8,
+    enemies: [
+      { baseId: 'volt_eel', level: 8, captureChance: 0.45 },
+      { baseId: 'shrimp_boxer', level: 9, captureChance: 0.4 },
+    ],
+    boss: { baseId: 'squid_ninja', level: 11, name: 'BOSS: ニンジャスライドイカ' },
+    rewards: { coins: 1200, pearls: 150, foodId: 'krill' },
   },
   {
-    id: 'stage_3',
-    name: '漆黒の深海トレンチ',
-    area: 'エリア 3: 水深1,000m',
+    id: 'stage_2_2',
+    name: '2-2 電撃洞窟の抜け道',
+    area: 'エリア 2: 荒波の岩場',
     recommendedLevel: 12,
     enemies: [
-      { baseId: 'squid_ninja', level: 12, captureChance: 0.35 },
-      { baseId: 'angler_mage', level: 14, captureChance: 0.35 },
-      { baseId: 'puffer_bomb', level: 15, captureChance: 0.4 },
+      { baseId: 'angler_mage', level: 12, captureChance: 0.35 },
+      { baseId: 'jellyfish_spark', level: 13, captureChance: 0.35 },
     ],
-    boss: {
-      baseId: 'poison_kraken',
-      level: 18,
-      name: 'BOSS: ヴェノムクラーケン',
-    },
-    rewards: {
-      coins: 1200,
-      pearls: 150,
-      foodId: 'kelp',
-    },
+    boss: { baseId: 'thunder_prawn', level: 15, name: 'BOSS: 電撃将軍クルマエビ' },
+    rewards: { coins: 1800, pearls: 200, foodId: 'kelp' },
   },
   {
-    id: 'stage_4',
-    name: '灼熱の熱水噴出孔',
-    area: 'エリア 4: 海底マグマ地帯',
+    id: 'stage_2_3',
+    name: '2-3 決戦！ズワイコロシアム',
+    area: 'エリア 2: 荒波の岩場',
+    recommendedLevel: 16,
+    enemies: [
+      { baseId: 'squid_ninja', level: 15, captureChance: 0.3 },
+      { baseId: 'volt_eel', level: 16, captureChance: 0.3 },
+    ],
+    boss: { baseId: 'crab_gladiator', level: 18, name: 'BOSS: ズワイグラディエーター' },
+    rewards: { coins: 2500, pearls: 250, foodId: 'kelp' },
+  },
+
+  // エリア 3: 漆黒の深海トレンチ
+  {
+    id: 'stage_3_1',
+    name: '3-1 水深1,000mの静寂',
+    area: 'エリア 3: 深海トレンチ',
     recommendedLevel: 20,
     enemies: [
-      { baseId: 'crab_gladiator', level: 20, captureChance: 0.3 },
-      { baseId: 'thunder_prawn', level: 22, captureChance: 0.25 },
-      { baseId: 'tuna_knight', level: 24, captureChance: 0.25 },
+      { baseId: 'angler_mage', level: 20, captureChance: 0.3 },
+      { baseId: 'octopus_painter', level: 21, captureChance: 0.28 },
     ],
-    boss: {
-      baseId: 'volcanic_crab',
-      level: 28,
-      name: 'BOSS: マグマズワイガニ',
-    },
-    rewards: {
-      coins: 2500,
-      pearls: 250,
-      foodId: 'squid_ring',
-    },
+    boss: { baseId: 'tuna_knight', level: 23, name: 'BOSS: 深海マグロナイト' },
+    rewards: { coins: 3200, pearls: 300, foodId: 'squid_ring' },
   },
   {
-    id: 'stage_5',
-    name: '古代アトランティス神殿',
-    area: 'エリア 5: 伝説の沈没都市',
+    id: 'stage_3_2',
+    name: '3-2 発光生物の巣窟',
+    area: 'エリア 3: 深海トレンチ',
+    recommendedLevel: 24,
+    enemies: [
+      { baseId: 'puffer_bomb', level: 24, captureChance: 0.25 },
+      { baseId: 'thunder_prawn', level: 25, captureChance: 0.25 },
+    ],
+    boss: { baseId: 'poison_kraken', level: 28, name: 'BOSS: ヴェノムクラーケン' },
+    rewards: { coins: 4000, pearls: 350, foodId: 'squid_ring' },
+  },
+  {
+    id: 'stage_3_3',
+    name: '3-3 奈落のアビスゲート',
+    area: 'エリア 3: 深海トレンチ',
+    recommendedLevel: 28,
+    enemies: [
+      { baseId: 'tuna_knight', level: 28, captureChance: 0.22 },
+      { baseId: 'poison_kraken', level: 29, captureChance: 0.2 },
+    ],
+    boss: { baseId: 'abyssal_leviathan', level: 32, name: 'BOSS: 冥王レヴィアタン' },
+    rewards: { coins: 5500, pearls: 450, foodId: 'urchin_paste' },
+  },
+
+  // エリア 4: 灼熱の海底火山
+  {
+    id: 'stage_4_1',
+    name: '4-1 熱水噴出孔の脅威',
+    area: 'エリア 4: 海底火山地帯',
     recommendedLevel: 32,
     enemies: [
-      { baseId: 'tuna_knight', level: 32, captureChance: 0.2 },
-      { baseId: 'thunder_prawn', level: 35, captureChance: 0.2 },
-      { baseId: 'mecha_megalodon', level: 38, captureChance: 0.15 },
+      { baseId: 'crab_gladiator', level: 32, captureChance: 0.2 },
+      { baseId: 'thunder_prawn', level: 33, captureChance: 0.18 },
     ],
-    boss: {
-      baseId: 'cosmic_oarfish',
-      level: 42,
-      name: 'BOSS: リュウグウノツカイ神',
-    },
-    rewards: {
-      coins: 5000,
-      pearls: 500,
-      foodId: 'urchin_paste',
-    },
+    boss: { baseId: 'volcanic_crab', level: 36, name: 'BOSS: マグマズワイガニ' },
+    rewards: { coins: 7000, pearls: 500, foodId: 'urchin_paste' },
   },
   {
-    id: 'stage_raid',
-    name: '【降臨】創世海神決戦',
-    area: 'スペシャル: レイドボス',
-    recommendedLevel: 50,
+    id: 'stage_4_2',
+    name: '4-2 溶岩流の紅蓮回廊',
+    area: 'エリア 4: 海底火山地帯',
+    recommendedLevel: 36,
     enemies: [
-      { baseId: 'crimson_salmon_dragon', level: 50, captureChance: 0.1 },
+      { baseId: 'volcanic_crab', level: 36, captureChance: 0.18 },
+      { baseId: 'tuna_knight', level: 37, captureChance: 0.18 },
+    ],
+    boss: { baseId: 'crimson_salmon_dragon', level: 40, name: 'BOSS: 紅蓮サーモンドラゴン' },
+    rewards: { coins: 8500, pearls: 600, foodId: 'golden_caviar' },
+  },
+
+  // エリア 5: 伝説の沈没都市アトランティス
+  {
+    id: 'stage_5_1',
+    name: '5-1 崩落した神殿外郭',
+    area: 'エリア 5: アトランティス遺跡',
+    recommendedLevel: 42,
+    enemies: [
+      { baseId: 'mecha_megalodon', level: 42, captureChance: 0.15 },
+      { baseId: 'crimson_salmon_dragon', level: 43, captureChance: 0.15 },
+    ],
+    boss: { baseId: 'cosmic_oarfish', level: 46, name: 'BOSS: リュウグウノツカイ神' },
+    rewards: { coins: 12000, pearls: 800, foodId: 'golden_caviar' },
+  },
+  {
+    id: 'stage_5_2',
+    name: '5-2 ポセイドンの玉座の間',
+    area: 'エリア 5: アトランティス遺跡',
+    recommendedLevel: 48,
+    enemies: [
+      { baseId: 'cosmic_oarfish', level: 48, captureChance: 0.12 },
+      { baseId: 'abyssal_leviathan', level: 49, captureChance: 0.12 },
+    ],
+    boss: { baseId: 'god_poseidon_whale', level: 52, name: 'BOSS: 海神ポセイドンホエール' },
+    rewards: { coins: 18000, pearls: 1200, foodId: 'cosmic_jelly' },
+  },
+
+  // エリア 6: 異次元ヴォイド極限海域
+  {
+    id: 'stage_6_1',
+    name: '6-1 時空の亀裂域',
+    area: 'エリア 6: ヴォイド極限海域',
+    recommendedLevel: 55,
+    enemies: [
+      { baseId: 'ex_dragon_king_seahorse', level: 55, captureChance: 0.08 },
+    ],
+    boss: { baseId: 'ex_ancient_kraken_god', level: 60, name: 'BOSS: EX 太古魔神クラーケン' },
+    rewards: { coins: 25000, pearls: 1500, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_6_2',
+    name: '6-2 聖なる黄金炸裂回廊',
+    area: 'エリア 6: ヴォイド極限海域',
+    recommendedLevel: 62,
+    enemies: [
+      { baseId: 'ex_ancient_kraken_god', level: 62, captureChance: 0.06 },
+    ],
+    boss: { baseId: 'ex_golden_ebifry_god', level: 68, name: 'BOSS: EX 黄金エビフライ神' },
+    rewards: { coins: 35000, pearls: 2000, foodId: 'cosmic_jelly' },
+  },
+
+  // 特別降臨・レイド
+  {
+    id: 'stage_raid_ex',
+    name: '【降臨】終焉の龍神EX降臨',
+    area: 'スペシャル: EX超激闘',
+    recommendedLevel: 75,
+    enemies: [
+      { baseId: 'ex_ancient_kraken_god', level: 75, captureChance: 0.05 },
+      { baseId: 'ex_golden_ebifry_god', level: 75, captureChance: 0.05 },
     ],
     boss: {
-      baseId: 'god_poseidon_whale',
-      level: 60,
-      name: 'RAID BOSS: 海神ポセイドンホエール',
+      baseId: 'ex_dragon_king_seahorse',
+      level: 85,
+      name: 'SPECIAL RAID: EX 龍神タツノオトシゴ神',
     },
     rewards: {
-      coins: 10000,
-      pearls: 1000,
-      foodId: 'golden_caviar',
+      coins: 50000,
+      pearls: 3000,
+      foodId: 'cosmic_jelly',
     },
   },
 ];

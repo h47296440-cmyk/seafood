@@ -35,53 +35,127 @@ export function createPlayerCreatureInstance(baseId: string, level = 1): PlayerC
 }
 
 const DEFAULT_QUESTS: Quest[] = [
+  // 初心者応援イベント (Beginner Event)
   {
-    id: 'q_battle_win',
-    title: '海原の初陣',
-    description: 'バトルで1回勝利する',
-    rewardType: 'coins',
-    rewardAmount: 500,
+    id: 'q_beginner_win',
+    category: 'beginner',
+    title: '【初心者応援】初陣の勝利',
+    description: 'バトルで1回勝利して仲間を増やそう！',
+    rewardType: 'ticket_sr',
+    rewardAmount: 1,
     targetCount: 1,
     currentCount: 0,
     isClaimed: false,
   },
   {
-    id: 'q_feed',
-    title: 'グルメな仲間たち',
-    description: '海洋生物にエサを3回与える',
+    id: 'q_beginner_feed',
+    category: 'beginner',
+    title: '【初心者応援】海洋生命の育成',
+    description: '魚にエサを与えて成長させよう！',
     rewardType: 'pearls',
-    rewardAmount: 150,
+    rewardAmount: 1000,
+    targetCount: 1,
+    currentCount: 0,
+    isClaimed: false,
+  },
+  {
+    id: 'q_beginner_gacha',
+    category: 'beginner',
+    title: '【初心者応援】召喚の神秘',
+    description: 'ガチャを1回引いて召喚を試そう！',
+    rewardType: 'coins',
+    rewardAmount: 5000,
+    targetCount: 1,
+    currentCount: 0,
+    isClaimed: false,
+  },
+  {
+    id: 'q_beginner_fusion',
+    category: 'beginner',
+    title: '【初心者応援】生命の合成進化',
+    description: '同じ魚または異なる魚を合成進化させよう！',
+    rewardType: 'ticket_ex',
+    rewardAmount: 1,
+    targetCount: 1,
+    currentCount: 0,
+    isClaimed: false,
+  },
+  {
+    id: 'q_beginner_cultivate',
+    category: 'beginner',
+    title: '【初心者応援】バイオエサの自家栽培',
+    description: '培養所でエサを1回収穫しよう！',
+    rewardType: 'ticket_normal',
+    rewardAmount: 3,
+    targetCount: 1,
+    currentCount: 0,
+    isClaimed: false,
+  },
+
+  // 通常・デイリーミッション (Daily & Regular Missions)
+  {
+    id: 'q_battle_win_5',
+    category: 'daily',
+    title: '大海原の覇者',
+    description: 'バトルで通算5回勝利する',
+    rewardType: 'coins',
+    rewardAmount: 3000,
+    targetCount: 5,
+    currentCount: 0,
+    isClaimed: false,
+  },
+  {
+    id: 'q_feed_10',
+    category: 'daily',
+    title: '海獣大食い選手権',
+    description: '海洋生物にエサを10回与える',
+    rewardType: 'pearls',
+    rewardAmount: 800,
+    targetCount: 10,
+    currentCount: 0,
+    isClaimed: false,
+  },
+  {
+    id: 'q_cultivate_5',
+    category: 'daily',
+    title: 'バイオ培養マスター',
+    description: '培養所でエサを5回収穫する',
+    rewardType: 'coins',
+    rewardAmount: 4000,
+    targetCount: 5,
+    currentCount: 0,
+    isClaimed: false,
+  },
+  {
+    id: 'q_gacha_5',
+    category: 'achievement',
+    title: '召喚狂想曲',
+    description: 'ガチャを合計5回引く',
+    rewardType: 'ticket_sr',
+    rewardAmount: 1,
+    targetCount: 5,
+    currentCount: 0,
+    isClaimed: false,
+  },
+  {
+    id: 'q_fusion_3',
+    category: 'achievement',
+    title: 'ブリーダーの極致',
+    description: '合成進化を3回行う',
+    rewardType: 'ticket_ex',
+    rewardAmount: 1,
     targetCount: 3,
     currentCount: 0,
     isClaimed: false,
   },
   {
-    id: 'q_cultivate',
-    title: '培養室の管理者',
-    description: '培養所でエサを2回収穫する',
+    id: 'q_sell_fish',
+    category: 'achievement',
+    title: '魚介デリバリー',
+    description: '不要な魚を3体以上売却する',
     rewardType: 'coins',
-    rewardAmount: 800,
-    targetCount: 2,
-    currentCount: 0,
-    isClaimed: false,
-  },
-  {
-    id: 'q_gacha',
-    title: '深海の運試し',
-    description: 'シーフードガチャを1回引く',
-    rewardType: 'pearls',
-    rewardAmount: 300,
-    targetCount: 1,
-    currentCount: 0,
-    isClaimed: false,
-  },
-  {
-    id: 'q_fusion',
-    title: '交配進化の神秘',
-    description: '魚同士を1回掛け合わせて進化させる',
-    rewardType: 'pearls',
-    rewardAmount: 500,
-    targetCount: 1,
+    rewardAmount: 10000,
+    targetCount: 3,
     currentCount: 0,
     isClaimed: false,
   },
@@ -103,8 +177,13 @@ export function getInitialPlayerState(): PlayerState {
     level: 1,
     exp: 0,
     maxExp: 100,
-    coins: 2000,
-    pearls: 900,
+    coins: 5000,
+    pearls: 1500,
+    tickets: {
+      normalTicket: 2,
+      srTicket: 1,
+      exTicket: 0,
+    },
     energy: 100,
     maxEnergy: 100,
     lastEnergyRefill: Date.now(),
@@ -118,7 +197,7 @@ export function getInitialPlayerState(): PlayerState {
     unlockedFoodIds: ['plankton', 'krill'],
     codexCaptured: ['tuna_recruit', 'shrimp_boxer', 'scallop_shield'],
     codexFoods: ['plankton', 'krill'],
-    currentStageId: 'stage_1',
+    currentStageId: 'stage_1_1',
     clearedStages: [],
     quests: DEFAULT_QUESTS,
     lastLoginDate: new Date().toISOString().split('T')[0],
@@ -130,6 +209,23 @@ export function loadPlayerState(): PlayerState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return getInitialPlayerState();
     const parsed = JSON.parse(raw) as PlayerState;
+
+    // Merge default tickets if missing
+    if (!parsed.tickets) {
+      parsed.tickets = {
+        normalTicket: 2,
+        srTicket: 1,
+        exTicket: 0,
+      };
+    }
+
+    // Merge new DEFAULT_QUESTS if missing from loaded state
+    const existingQuestIds = parsed.quests ? parsed.quests.map((q) => q.id) : [];
+    const missingQuests = DEFAULT_QUESTS.filter((dq) => !existingQuestIds.includes(dq.id));
+    if (missingQuests.length > 0) {
+      parsed.quests = [...(parsed.quests || []), ...missingQuests];
+    }
+
     return parsed;
   } catch (err) {
     console.error('Failed to load save state:', err);

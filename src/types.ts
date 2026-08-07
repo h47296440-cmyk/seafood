@@ -106,16 +106,25 @@ export interface Stage {
   };
 }
 
+export type QuestCategory = 'beginner' | 'daily' | 'achievement';
+
 export interface Quest {
   id: string;
+  category?: QuestCategory;
   title: string;
   description: string;
-  rewardType: 'coins' | 'pearls' | 'food';
+  rewardType: 'coins' | 'pearls' | 'food' | 'ticket_sr' | 'ticket_ex' | 'ticket_normal';
   rewardAmount: number;
   rewardFoodId?: string;
   targetCount: number;
   currentCount: number;
   isClaimed: boolean;
+}
+
+export interface PlayerTickets {
+  normalTicket: number;
+  srTicket: number;
+  exTicket: number;
 }
 
 export interface PlayerState {
@@ -124,6 +133,7 @@ export interface PlayerState {
   maxExp: number;
   coins: number;
   pearls: number;
+  tickets?: PlayerTickets;
   energy: number;
   maxEnergy: number;
   lastEnergyRefill: number;

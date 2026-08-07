@@ -183,9 +183,9 @@ export const FusionScreen: React.FC<Props> = ({ playerState, onFuseCreatures }) 
           {matchedResult ? (
             <div className="flex flex-col items-center gap-1">
               <span className="text-xs font-extrabold text-amber-300 bg-purple-900 px-2.5 py-0.5 rounded-full border border-purple-700">
-                ✨ {matchedResult.rarity} 【{matchedResult.name}】 へ進化可能！
+                ✨ {matchedResult.creature.rarity} 【{matchedResult.creature.name}】 へ進化可能！
               </span>
-              <p className="text-[11px] text-purple-200">{matchedResult.title} - {matchedResult.skillName}</p>
+              <p className="text-[11px] text-purple-200">{matchedResult.creature.title} - {matchedResult.creature.skillName}</p>
             </div>
           ) : (
             <p className="text-xs text-slate-500 font-bold">
