@@ -6,10 +6,18 @@ import { soundManager } from '../utils/audio';
 interface Props {
   playerState: PlayerState;
   onOpenQuests: () => void;
+  onOpenCoinShop: () => void;
+  onOpenSell: () => void;
   onResetData: () => void;
 }
 
-export const HeaderBar: React.FC<Props> = ({ playerState, onOpenQuests, onResetData }) => {
+export const HeaderBar: React.FC<Props> = ({
+  playerState,
+  onOpenQuests,
+  onOpenCoinShop,
+  onOpenSell,
+  onResetData,
+}) => {
   const [isMuted, setIsMuted] = React.useState(soundManager.getIsMuted());
 
   const handleToggleSound = () => {
@@ -23,29 +31,39 @@ export const HeaderBar: React.FC<Props> = ({ playerState, onOpenQuests, onResetD
     <header className="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md text-white border-b border-slate-800 shadow-md">
       <div className="max-w-md mx-auto px-3 py-2 flex items-center justify-between gap-2">
         {/* Title & Level */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <div className="flex flex-col">
-            <span className="text-[10px] tracking-wider text-sky-400 font-black uppercase">Seafood Royale</span>
-            <span className="text-sm font-black text-white leading-tight">シーフードロワイヤル</span>
-          </div>
-          <div className="bg-sky-950/80 border border-sky-800 text-sky-300 px-2 py-0.5 rounded-full text-xs font-bold flex items-center gap-1">
-            <span>Lv.{playerState.level}</span>
+            <span className="text-[9px] tracking-wider text-sky-400 font-black uppercase">Seafood Royale v2.0</span>
+            <span className="text-xs font-black text-white leading-tight">シーフードロワイヤル</span>
           </div>
         </div>
 
-        {/* Resources */}
-        <div className="flex items-center gap-2 text-xs font-bold">
-          {/* Coins */}
-          <div className="flex items-center gap-1 bg-slate-800/80 px-2 py-1 rounded-xl border border-slate-700">
+        {/* Resources & Quick Actions */}
+        <div className="flex items-center gap-1.5 text-xs font-bold">
+          {/* Coins + Shop click */}
+          <button
+            onClick={onOpenCoinShop}
+            className="flex items-center gap-1 bg-amber-950/80 hover:bg-amber-900 px-2 py-1 rounded-xl border border-amber-600/80 transition-transform active:scale-95"
+            title="EX魚介類コインショップ"
+          >
             <span className="text-amber-400">💰</span>
-            <span>{playerState.coins.toLocaleString()}</span>
-          </div>
+            <span className="text-amber-300 font-black text-[11px]">{playerState.coins.toLocaleString()}</span>
+          </button>
 
           {/* Pearls */}
           <div className="flex items-center gap-1 bg-slate-800/80 px-2 py-1 rounded-xl border border-slate-700">
             <span className="text-cyan-300">🔮</span>
-            <span>{playerState.pearls.toLocaleString()}</span>
+            <span className="text-cyan-200 font-bold text-[11px]">{playerState.pearls.toLocaleString()}</span>
           </div>
+
+          {/* Sell button */}
+          <button
+            onClick={onOpenSell}
+            className="px-2 py-1 rounded-xl bg-red-950/80 hover:bg-red-900 border border-red-700/80 text-red-300 font-black text-[10px] transition-transform active:scale-95 flex items-center gap-0.5"
+            title="魚を売却して換金"
+          >
+            売却
+          </button>
 
           {/* Quests Badge */}
           <button

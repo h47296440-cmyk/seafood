@@ -7,19 +7,56 @@ import { soundManager } from '../utils/audio';
 import confetti from 'canvas-confetti';
 import { Gift, Sparkles, HelpCircle } from 'lucide-react';
 
+export type GachaBannerType = 'normal' | 'ex_legend' | 'food_spec';
+
 interface Props {
   playerState: PlayerState;
-  onExecuteGacha: (count: number) => { results: GachaResult[]; cost: number } | null;
+  onExecuteGacha: (count: number, bannerType?: GachaBannerType) => { results: GachaResult[]; cost: number } | null;
 }
 
 export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) => {
+  const [selectedBanner, setSelectedBanner] = useState<GachaBannerType>('normal');
   const [isPullingAnimation, setIsPullingAnimation] = useState(false);
   const [pullResultsModal, setPullResultsModal] = useState<GachaResult[] | null>(null);
   const [showRatesModal, setShowRatesModal] = useState(false);
 
+  const getBannerDetails = () => {
+    switch (selectedBanner) {
+      case 'normal':
+        return {
+          title: '深海ノーマルガチャ',
+          subtitle: '定番の魚類・エサが手に入る標準ガチャ！',
+          costSingle: 300,
+          costMulti: 3000,
+          bgGradient: 'from-sky-900 via-indigo-950 to-slate-900 border-sky-500/40',
+          icon: '🔮',
+        };
+      case 'ex_legend':
+        return {
+          title: 'EX・伝説神獣召喚ガチャ',
+          subtitle: 'EXレア・SSR高確率！伝説の超巨大海洋生物を召喚！',
+          costSingle: 600,
+          costMulti: 6000,
+          bgGradient: 'from-amber-950 via-purple-950 to-slate-900 border-amber-500/60',
+          icon: '👑',
+        };
+      case 'food_spec':
+        return {
+          title: 'バイオエサ＆培養種特化ガチャ',
+          subtitle: '培養所で増やせる高級エサ＆種を高確率獲得！',
+          costSingle: 200,
+          costMulti: 2000,
+          bgGradient: 'from-emerald-950 via-teal-950 to-slate-900 border-emerald-500/50',
+          icon: '🧪',
+        };
+    }
+  };
+
+  const details = getBannerDetails();
+
   const handlePullGacha = (count: number) => {
     soundManager.playClick();
-    const outcome = onExecuteGacha(count);
+    const outcome = onExecuteGacha(count, selectedBanner);
     if (!outcome) return;
 
     soundManager.playGachaChime();
@@ -27,7 +64,7 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
 
     setTimeout(() => {
       setIsPullingAnimation(false);
-      confetti({ particleCount: 120, spread: 90, origin: { y: 0.5 } });
+      confetti({ particleCount: 140, spread: 100, origin: { y: 0.5 } });
       setPullResultsModal(outcome.results);
     }, 2000);
   };
@@ -40,51 +77,83 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
           <Gift className="w-5 h-5 text-pink-200" /> 秘宝・シーフードガチャ
         </h2>
         <p className="text-xs text-pink-100 mt-1">
-          伝説のUR/SSR魚や限定海洋生物、培養所で増やせる激レアなエサを獲得しよう！
+          伝説のEX/SSR/UR魚や限定海洋生物、培養所で増やせる激レアなエサを獲得しよう！
         </p>
       </div>
 
+      {/* Banner Selection Tabs */}
+      <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-900 rounded-2xl border border-slate-800 text-xs font-black">
+        <button
+          onClick={() => setSelectedBanner('normal')}
+          className={`py-2 px-1 rounded-xl transition-all ${
+            selectedBanner === 'normal'
+              ? 'bg-sky-600 text-white shadow-md'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🔮 ノーマル
+        </button>
+        <button
+          onClick={() => setSelectedBanner('ex_legend')}
+          className={`py-2 px-1 rounded-xl transition-all ${
+            selectedBanner === 'ex_legend'
+              ? 'bg-amber-500 text-slate-950 shadow-md'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          👑 EX伝説特撰
+        </button>
+        <button
+          onClick={() => setSelectedBanner('food_spec')}
+          className={`py-2 px-1 rounded-xl transition-all ${
+            selectedBanner === 'food_spec'
+              ? 'bg-emerald-600 text-white shadow-md'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          🧪 培養特化
+        </button>
+      </div>
+
       {/* Main Gacha Banner / Chamber */}
-      <div className="relative bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-5 border border-pink-500/40 shadow-2xl space-y-4 text-center overflow-hidden">
+      <div className={`relative bg-gradient-to-b ${details.bgGradient} text-white rounded-3xl p-5 border shadow-2xl space-y-4 text-center overflow-hidden transition-all duration-300`}>
         {/* Glow Effects */}
         <div className="absolute -top-10 -left-10 w-40 h-40 bg-pink-500/20 rounded-full blur-3xl" />
         <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl" />
 
-        <div className="relative z-10 flex flex-col items-center justify-center py-4">
-          {/* Animated Pearl Egg */}
+        <div className="relative z-10 flex flex-col items-center justify-center py-3">
+          {/* Animated Egg */}
           <div
-            className={`w-32 h-32 rounded-full bg-gradient-to-br from-pink-300 via-purple-300 to-indigo-400 p-1 shadow-2xl flex items-center justify-center transition-transform ${
+            className={`w-28 h-28 rounded-full bg-gradient-to-br from-amber-300 via-pink-400 to-indigo-500 p-1 shadow-2xl flex items-center justify-center transition-transform ${
               isPullingAnimation ? 'animate-bounce scale-110' : 'hover:scale-105'
             }`}
           >
-            <div className="w-full h-full rounded-full bg-slate-950 flex flex-col items-center justify-center border-4 border-pink-400/60">
-              <span className="text-5xl animate-pulse">🔮</span>
-              <span className="text-[10px] font-black text-pink-300 uppercase mt-1">Gacha Pearl</span>
+            <div className="w-full h-full rounded-full bg-slate-950 flex flex-col items-center justify-center border-4 border-amber-400/60">
+              <span className="text-4xl animate-pulse">{details.icon}</span>
+              <span className="text-[9px] font-black text-amber-300 uppercase mt-0.5">Pearl Shrine</span>
             </div>
           </div>
 
-          <h3 className="text-lg font-black text-white mt-3">深海の神秘パールガチャ</h3>
-          <p className="text-xs text-pink-200 mt-0.5">
-            たまに培養所で増やせる新種のエサが出現！
-          </p>
+          <h3 className="text-base font-black text-white mt-3">{details.title}</h3>
+          <p className="text-xs text-pink-200 mt-0.5 max-w-xs">{details.subtitle}</p>
         </div>
 
         {/* Pull Buttons */}
         <div className="grid grid-cols-2 gap-3 relative z-10">
           <button
-            disabled={playerState.pearls < 300 || isPullingAnimation}
+            disabled={playerState.pearls < details.costSingle || isPullingAnimation}
             onClick={() => handlePullGacha(1)}
             className="py-3 px-2 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-black text-xs shadow-lg transition-transform active:scale-95 disabled:opacity-40"
           >
-            単発ガチャ (300 🔮)
+            1回 ({details.costSingle} 🔮)
           </button>
 
           <button
-            disabled={playerState.pearls < 3000 || isPullingAnimation}
+            disabled={playerState.pearls < details.costMulti || isPullingAnimation}
             onClick={() => handlePullGacha(10)}
-            className="py-3 px-2 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-black text-xs shadow-lg transition-transform active:scale-95 disabled:opacity-40"
+            className="py-3 px-2 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 hover:brightness-110 text-slate-950 font-black text-xs shadow-lg transition-transform active:scale-95 disabled:opacity-40"
           >
-            10連ガチャ (3000 🔮)
+            10連 ({details.costMulti} 🔮)
           </button>
         </div>
 

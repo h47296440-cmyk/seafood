@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { PlayerState, PlayerCreature, Stage } from '../types';
+import { PlayerState, PlayerCreature, Stage, ElementType } from '../types';
 import { STAGES_DATABASE } from '../data/stages';
 import { CREATURE_DATABASE } from '../data/creatures';
 import { FOOD_DATABASE } from '../data/foods';
@@ -61,6 +61,13 @@ export const BattleScreen: React.FC<Props> = ({
   const [showFeedModal, setShowFeedModal] = useState(false);
   const [battleResult, setBattleResult] = useState<'win' | 'lose' | null>(null);
   const [capturedFish, setCapturedFish] = useState<string | null>(null);
+
+  // Character-Specific Soultimate Visual Effect Overlay
+  const [activeSkillEffect, setActiveSkillEffect] = useState<{
+    element: ElementType;
+    creatureName: string;
+    skillName: string;
+  } | null>(null);
 
   const battleIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -288,6 +295,27 @@ export const BattleScreen: React.FC<Props> = ({
         return currEnemies;
       });
 
+      // Check Front-line status for Auto-Rotation
+      setTeamState((currTeam) => {
+        const activeFrontIds = getFrontThreeInstanceIds();
+        const frontLiving = activeFrontIds.filter(
+          (id) => id && currTeam[id] && currTeam[id].currentHp > 0
+        );
+        const totalLiving = Object.values(currTeam).filter((c) => c.currentHp > 0).length;
+
+        if (frontLiving.length === 0 && totalLiving > 0) {
+          // Auto-rotate wheel forward to bring next living member to front!
+          setWheelRotationOffset((prev) => (prev + 1) % 6);
+          soundManager.playWheelRotate();
+          logMessage('🔄 前衛3体が全滅！控えメンバーが自動で前衛へ回りました！');
+        }
+
+        if (totalLiving === 0 && battleResult === null) {
+          handleTriggerBattleLose();
+        }
+        return currTeam;
+      });
+
       // Check Battle Win/Loss
       setEnemies((currEnemies) => {
         const allEnemiesDefeated = currEnemies.every((e) => e.currentHp <= 0);
@@ -295,14 +323,6 @@ export const BattleScreen: React.FC<Props> = ({
           handleTriggerBattleWin(currEnemies);
         }
         return currEnemies;
-      });
-
-      setTeamState((currTeam) => {
-        const aliveCount = Object.values(currTeam).filter((c) => c.currentHp > 0).length;
-        if (aliveCount === 0 && battleResult === null) {
-          handleTriggerBattleLose();
-        }
-        return currTeam;
       });
 
     }, 250);
@@ -407,6 +427,17 @@ export const BattleScreen: React.FC<Props> = ({
         c.soulGauge = 0; // Reset soul gauge
 
         const base = CREATURE_DATABASE[c.baseId];
+
+        // Trigger Character-Specific Visual Effect Overlay
+        setActiveSkillEffect({
+          element: base.element,
+          creatureName: base.name,
+          skillName: base.skillName,
+        });
+        setTimeout(() => {
+          setActiveSkillEffect(null);
+        }, 2200);
+
         if (base.skillType === 'heal') {
           // Heal all allies
           Object.keys(currTeam).forEach((id) => {
@@ -755,6 +786,56 @@ export const BattleScreen: React.FC<Props> = ({
                 );
               })}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Character-Specific Soultimate Visual Effect Overlay */}
+      {activeSkillEffect && (
+        <div className="fixed inset-0 z-50 pointer-events-none flex flex-col items-center justify-center p-4 overflow-hidden animate-fade-in">
+          {activeSkillEffect.element === 'water' && (
+            <div className="absolute inset-0 bg-gradient-to-t from-cyan-600/90 via-sky-900/90 to-blue-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
+              <div className="text-7xl animate-bounce">🌊</div>
+              <p className="text-2xl font-black text-cyan-200 mt-2 tracking-widest animate-pulse">大津波ヒドロブラスト！！</p>
+            </div>
+          )}
+          {activeSkillEffect.element === 'electric' && (
+            <div className="absolute inset-0 bg-gradient-to-tr from-yellow-500/90 via-amber-800/90 to-slate-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
+              <div className="text-7xl animate-ping">⚡</div>
+              <p className="text-2xl font-black text-amber-300 mt-2 tracking-widest animate-pulse">雷撃ギガボルト放電！！</p>
+            </div>
+          )}
+          {activeSkillEffect.element === 'flame' && (
+            <div className="absolute inset-0 bg-gradient-to-t from-red-600/90 via-orange-900/90 to-slate-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
+              <div className="text-7xl animate-bounce">🔥</div>
+              <p className="text-2xl font-black text-orange-200 mt-2 tracking-widest animate-pulse">紅蓮インフェルノバースト！！</p>
+            </div>
+          )}
+          {activeSkillEffect.element === 'poison' && (
+            <div className="absolute inset-0 bg-gradient-to-tr from-purple-800/90 via-fuchsia-950/90 to-emerald-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
+              <div className="text-7xl animate-bounce">🧪</div>
+              <p className="text-2xl font-black text-fuchsia-300 mt-2 tracking-widest animate-pulse">劇毒ヴェノムスプラッシュ！！</p>
+            </div>
+          )}
+          {activeSkillEffect.element === 'dark' && (
+            <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-purple-950/95 to-slate-950/95 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
+              <div className="text-7xl animate-pulse">🌌</div>
+              <p className="text-2xl font-black text-purple-300 mt-2 tracking-widest animate-pulse">ヴォイドダークホール！！</p>
+            </div>
+          )}
+          {activeSkillEffect.element === 'cosmic' && (
+            <div className="absolute inset-0 bg-gradient-to-tr from-pink-600/90 via-purple-900/90 to-indigo-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
+              <div className="text-7xl animate-spin">✨</div>
+              <p className="text-2xl font-black text-pink-200 mt-2 tracking-widest animate-pulse">銀河スターライトカノン！！</p>
+            </div>
+          )}
+
+          {/* Skill Name Banner */}
+          <div className="relative z-10 bg-slate-950/90 border-2 border-amber-400 p-4 rounded-3xl text-center shadow-2xl scale-110">
+            <span className="text-xs font-black text-amber-400 uppercase tracking-widest">
+              必殺技発動 — {activeSkillEffect.creatureName}
+            </span>
+            <h2 className="text-2xl font-black text-white mt-1">【{activeSkillEffect.skillName}】</h2>
           </div>
         </div>
       )}

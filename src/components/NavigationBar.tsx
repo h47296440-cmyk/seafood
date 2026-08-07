@@ -25,8 +25,8 @@ export const NavigationBar: React.FC<Props> = ({
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 text-slate-400 pb-safe">
-      <div className="max-w-md mx-auto px-1 py-1.5 flex items-center justify-around">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-xl border-t border-slate-800 text-slate-400 pb-safe shadow-2xl">
+      <div className="max-w-md mx-auto px-1.5 py-3.5 flex items-center justify-around">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -34,16 +34,16 @@ export const NavigationBar: React.FC<Props> = ({
             <button
               key={tab.id}
               onClick={() => onSelectTab(tab.id)}
-              className={`relative flex flex-col items-center justify-center py-1 px-1.5 rounded-2xl transition-all duration-200 ${
+              className={`relative flex flex-col items-center justify-center py-2 px-2 min-h-[58px] rounded-2xl transition-all duration-200 active:scale-95 ${
                 isActive
-                  ? 'text-sky-400 font-extrabold scale-105 bg-sky-950/60 border border-sky-800/60'
+                  ? 'text-sky-400 font-extrabold bg-sky-950/80 border border-sky-800 shadow-md scale-105'
                   : 'hover:text-slate-200'
               }`}
             >
-              <Icon className={`w-5 h-5 mb-0.5 ${isActive ? 'text-sky-400' : 'text-slate-400'}`} />
-              <span className="text-[10px] leading-tight font-bold">{tab.label}</span>
+              <Icon className={`w-6 h-6 mb-1 ${isActive ? 'text-sky-400' : 'text-slate-400'}`} />
+              <span className="text-[11px] leading-tight font-extrabold">{tab.label}</span>
               {tab.badge && (
-                <span className="absolute top-1 right-2 w-2 h-2 bg-emerald-400 rounded-full animate-ping" />
+                <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping" />
               )}
             </button>
           );

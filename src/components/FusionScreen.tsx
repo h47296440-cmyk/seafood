@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { PlayerState, PlayerCreature, BaseCreature } from '../types';
+import { PlayerState, PlayerCreature, BaseCreature, SpecialTrait } from '../types';
 import { CREATURE_DATABASE } from '../data/creatures';
+import { getRandomSpecialTrait } from '../data/traits';
 import { CreatureAvatar } from './CreatureAvatar';
 import { soundManager } from '../utils/audio';
 import confetti from 'canvas-confetti';
-import { Dna, Sparkles, ArrowDown, HelpCircle, Plus } from 'lucide-react';
+import { Dna, Sparkles, ArrowDown, HelpCircle, Plus, Zap } from 'lucide-react';
 
 interface Props {
   playerState: PlayerState;
@@ -12,7 +13,8 @@ interface Props {
     parentAInstanceId: string,
     parentBInstanceId: string,
     newEvolvedBaseId: string,
-    bonusLevel: number
+    bonusLevel: number,
+    specialTrait?: SpecialTrait
   ) => void;
 }
 
@@ -20,7 +22,10 @@ export const FusionScreen: React.FC<Props> = ({ playerState, onFuseCreatures }) 
   const [selectedParentA, setSelectedParentA] = useState<string | null>(null);
   const [selectedParentB, setSelectedParentB] = useState<string | null>(null);
   const [isFusingAnimation, setIsFusingAnimation] = useState(false);
-  const [fusionResultModal, setFusionResultModal] = useState<BaseCreature | null>(null);
+  const [fusionResultModal, setFusionResultModal] = useState<{
+    creature: BaseCreature;
+    trait: SpecialTrait;
+  } | null>(null);
 
   const parentACreature = playerState.inventory.find((c) => c.instanceId === selectedParentA);
   const parentBCreature = playerState.inventory.find((c) => c.instanceId === selectedParentB);
@@ -28,13 +33,19 @@ export const FusionScreen: React.FC<Props> = ({ playerState, onFuseCreatures }) 
   const parentABase = parentACreature ? CREATURE_DATABASE[parentACreature.baseId] : null;
   const parentBBase = parentBCreature ? CREATURE_DATABASE[parentBCreature.baseId] : null;
 
-  // Check if there is an exact evolution fusion match in database
-  const getFusionMatch = (): BaseCreature | null => {
+  // Determine fusion outcome
+  const getFusionMatch = (): { creature: BaseCreature; isSameSpecies: boolean } | null => {
     if (!parentABase || !parentBBase) return null;
 
     const baseA = parentABase.id;
     const baseB = parentBBase.id;
 
+    // 1. Same species synthesis
+    if (baseA === baseB) {
+      return { creature: parentABase, isSameSpecies: true };
+    }
+
+    // 2. Recipe match
     for (const key of Object.keys(CREATURE_DATABASE)) {
       const target = CREATURE_DATABASE[key];
       if (target.evolutionFrom) {
@@ -43,11 +54,13 @@ export const FusionScreen: React.FC<Props> = ({ playerState, onFuseCreatures }) 
           (baseA === req1 && baseB === req2) ||
           (baseA === req2 && baseB === req1)
         ) {
-          return target;
+          return { creature: target, isSameSpecies: false };
         }
       }
     }
-    return null;
+
+    // 3. Fallback: Mutation Hybrid Fusion using higher rarity base
+    return { creature: parentABase, isSameSpecies: false };
   };
 
   const matchedResult = getFusionMatch();
@@ -61,15 +74,21 @@ export const FusionScreen: React.FC<Props> = ({ playerState, onFuseCreatures }) 
 
     setTimeout(() => {
       setIsFusingAnimation(false);
-      confetti({ particleCount: 100, spread: 80, origin: { y: 0.5 } });
+      confetti({ particleCount: 120, spread: 90, origin: { y: 0.5 } });
+
+      const grantedTrait = getRandomSpecialTrait();
 
       const avgLevel = Math.max(
         1,
-        Math.floor(((parentACreature?.level || 1) + (parentBCreature?.level || 1)) / 2) + 1
+        Math.floor(((parentACreature?.level || 1) + (parentBCreature?.level || 1)) / 2) + (matchedResult.isSameSpecies ? 2 : 1)
       );
 
-      setFusionResultModal(matchedResult);
-      onFuseCreatures(selectedParentA, selectedParentB, matchedResult.id, avgLevel);
+      setFusionResultModal({
+        creature: matchedResult.creature,
+        trait: grantedTrait,
+      });
+
+      onFuseCreatures(selectedParentA, selectedParentB, matchedResult.creature.id, avgLevel, grantedTrait);
 
       setSelectedParentA(null);
       setSelectedParentB(null);
@@ -252,20 +271,27 @@ export const FusionScreen: React.FC<Props> = ({ playerState, onFuseCreatures }) 
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-slate-900 border-2 border-purple-500 rounded-3xl p-6 max-w-xs w-full text-center text-white space-y-4 shadow-2xl">
             <span className="text-xs font-black text-amber-300 uppercase tracking-widest">
-              EVOLUTION COMPLETE!
+              GENETIC SYNTHESIS COMPLETE!
             </span>
             <h2 className="text-2xl font-black text-purple-300">合体進化成功！！</h2>
 
             <div className="flex flex-col items-center justify-center bg-slate-950 p-4 rounded-2xl border border-purple-900">
               <CreatureAvatar
-                svgType={fusionResultModal.svgType}
-                element={fusionResultModal.element}
+                svgType={fusionResultModal.creature.svgType}
+                element={fusionResultModal.creature.element}
                 size={100}
                 isAnimated
               />
-              <span className="text-xs font-bold text-purple-400 mt-2">{fusionResultModal.title}</span>
-              <h3 className="text-lg font-black text-white">{fusionResultModal.name}</h3>
-              <p className="text-xs text-purple-200 mt-1">{fusionResultModal.description}</p>
+              <span className="text-xs font-bold text-purple-400 mt-2">{fusionResultModal.creature.title}</span>
+              <h3 className="text-lg font-black text-white">{fusionResultModal.creature.name}</h3>
+              
+              <div className="mt-3 p-2 rounded-xl bg-purple-950/80 border border-purple-700 w-full">
+                <p className="text-[10px] text-amber-300 font-bold uppercase">獲得した特殊特徴</p>
+                <p className="text-xs font-black text-white flex items-center justify-center gap-1 mt-0.5">
+                  {fusionResultModal.trait.iconSymbol} 【{fusionResultModal.trait.name}】
+                </p>
+                <p className="text-[10px] text-purple-200 mt-0.5">{fusionResultModal.trait.description}</p>
+              </div>
             </div>
 
             <button

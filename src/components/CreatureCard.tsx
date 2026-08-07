@@ -38,6 +38,8 @@ export const CreatureCard: React.FC<Props> = ({
         return 'bg-amber-100 text-amber-800 border-amber-300 font-bold';
       case 'SSR':
         return 'bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white font-extrabold animate-pulse';
+      case 'EX':
+        return 'bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white font-black ring-1 ring-amber-300 animate-pulse';
     }
   };
 
@@ -84,6 +86,11 @@ export const CreatureCard: React.FC<Props> = ({
             <span className="flex items-center gap-0.5"><Heart className="w-3 h-3 text-red-500" /> {creature.stats.hp}</span>
             <span className="flex items-center gap-0.5"><Zap className="w-3 h-3 text-amber-500" /> {creature.stats.atk}</span>
           </div>
+          {creature.specialTrait && (
+            <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full border border-purple-300">
+              {creature.specialTrait.iconSymbol} {creature.specialTrait.name}
+            </span>
+          )}
         </div>
       </div>
     );
@@ -118,6 +125,11 @@ export const CreatureCard: React.FC<Props> = ({
         <CreatureAvatar svgType={base.svgType} element={base.element} size={76} />
         <p className="text-xs font-medium text-slate-400 mt-1.5">{base.title}</p>
         <h3 className="text-base font-black text-slate-800 text-center truncate w-full">{base.name}</h3>
+        {creature.specialTrait && (
+          <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-2.5 py-0.5 rounded-full shadow-sm">
+            {creature.specialTrait.iconSymbol} 【{creature.specialTrait.name}】
+          </span>
+        )}
       </div>
 
       {/* Stats preview */}

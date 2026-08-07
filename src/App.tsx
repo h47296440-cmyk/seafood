@@ -5,7 +5,7 @@ import {
   resetPlayerSaveData,
   createPlayerCreatureInstance,
 } from './utils/storage';
-import { PlayerState, Stage, GachaResult } from './types';
+import { PlayerState, Stage, GachaResult, SpecialTrait } from './types';
 import { CREATURE_DATABASE } from './data/creatures';
 import { FOOD_DATABASE } from './data/foods';
 import { STAGES_DATABASE } from './data/stages';
@@ -160,7 +160,8 @@ export default function App() {
     parentAInstanceId: string,
     parentBInstanceId: string,
     newEvolvedBaseId: string,
-    bonusLevel: number
+    bonusLevel: number,
+    specialTrait?: SpecialTrait
   ) => {
     updateState((prev) => {
       // Remove ingredients
@@ -170,6 +171,9 @@ export default function App() {
 
       // Create new evolved creature
       const newCreature = createPlayerCreatureInstance(newEvolvedBaseId, bonusLevel);
+      if (specialTrait) {
+        newCreature.specialTrait = specialTrait;
+      }
       nextInventory.push(newCreature);
 
       // Remove from team if they were assigned
@@ -266,8 +270,19 @@ export default function App() {
   };
 
   // Gacha Handler
-  const handleExecuteGacha = (count: number) => {
-    const cost = count * 300;
+  const handleExecuteGacha = (count: number, bannerType = 'normal') => {
+    let singleCost = 300;
+    let foodThreshold = 0.3; // 30% food, 70% creature
+
+    if (bannerType === 'ex_legend') {
+      singleCost = 600;
+      foodThreshold = 0.1; // 10% food, 90% creature
+    } else if (bannerType === 'food_spec') {
+      singleCost = 200;
+      foodThreshold = 0.7; // 70% food, 30% creature
+    }
+
+    const cost = count * singleCost;
     if (playerState.pearls < cost) return null;
 
     const results: GachaResult[] = [];
@@ -282,14 +297,23 @@ export default function App() {
 
     for (let i = 0; i < count; i++) {
       const rollType = Math.random();
-      if (rollType > 0.3) {
+      if (rollType > foodThreshold) {
         // Creature Gacha Roll
         const rarityRoll = Math.random();
-        let targetRarity = 'C';
-        if (rarityRoll < 0.03) targetRarity = 'SSR';
-        else if (rarityRoll < 0.1) targetRarity = 'UR';
-        else if (rarityRoll < 0.3) targetRarity = 'SR';
-        else if (rarityRoll < 0.65) targetRarity = 'R';
+        let targetRarity: string = 'C';
+
+        if (bannerType === 'ex_legend') {
+          if (rarityRoll < 0.08) targetRarity = 'EX';
+          else if (rarityRoll < 0.20) targetRarity = 'SSR';
+          else if (rarityRoll < 0.45) targetRarity = 'UR';
+          else if (rarityRoll < 0.80) targetRarity = 'SR';
+          else targetRarity = 'R';
+        } else {
+          if (rarityRoll < 0.02) targetRarity = 'SSR';
+          else if (rarityRoll < 0.08) targetRarity = 'UR';
+          else if (rarityRoll < 0.25) targetRarity = 'SR';
+          else if (rarityRoll < 0.60) targetRarity = 'R';
+        }
 
         const matchingCreatures = allCreatureKeys.filter(
           (k) => CREATURE_DATABASE[k].rarity === targetRarity
@@ -316,14 +340,15 @@ export default function App() {
         const foodSpec = FOOD_DATABASE[randomFoodId];
         const isNew = !nextUnlockedFoods.includes(randomFoodId);
 
-        nextFoods[randomFoodId] = (nextFoods[randomFoodId] || 0) + 3;
+        const amount = bannerType === 'food_spec' ? 5 : 3;
+        nextFoods[randomFoodId] = (nextFoods[randomFoodId] || 0) + amount;
         if (!nextUnlockedFoods.includes(randomFoodId)) nextUnlockedFoods.push(randomFoodId);
         if (!nextCodexFoods.includes(randomFoodId)) nextCodexFoods.push(randomFoodId);
 
         results.push({
           type: 'food',
           food: foodSpec,
-          foodAmount: 3,
+          foodAmount: amount,
           isNew,
         });
       }

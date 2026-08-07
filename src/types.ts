@@ -1,6 +1,20 @@
-export type Rarity = 'C' | 'R' | 'SR' | 'UR' | 'SSR';
+export type Rarity = 'C' | 'R' | 'SR' | 'UR' | 'SSR' | 'EX';
 
 export type ElementType = 'water' | 'electric' | 'flame' | 'poison' | 'dark' | 'cosmic';
+
+export interface SpecialTrait {
+  id: string;
+  name: string;        // e.g., "深海の威圧"
+  description: string; // e.g., "攻撃力 +15%"
+  iconSymbol: string;  // e.g., "⚡", "🛡️", "🔥", "💰"
+  statBonus?: {
+    atkMultiplier?: number;
+    hpMultiplier?: number;
+    defMultiplier?: number;
+    spdMultiplier?: number;
+    coinBonus?: number;
+  };
+}
 
 export interface BaseCreature {
   id: string;
@@ -39,6 +53,7 @@ export interface PlayerCreature {
   };
   soulGauge: number; // 0 to 100 for Soultimate
   friendship: number; // For captured/wild creatures
+  specialTrait?: SpecialTrait; // Fusion/Mutation special feature
   isLocked?: boolean;
   acquiredAt: number;
 }
@@ -123,6 +138,7 @@ export interface PlayerState {
   clearedStages: string[];
   quests: Quest[];
   lastLoginDate: string;
+  lastVersionSeen?: string;
 }
 
 export interface GachaResult {
