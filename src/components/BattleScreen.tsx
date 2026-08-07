@@ -242,17 +242,30 @@ export const BattleScreen: React.FC<Props> = ({
               if (validIndex === -1) return currEnemies;
 
               const target = currEnemies[validIndex];
-              const dmg = Math.max(5, Math.floor(creature.stats.atk * (100 / (100 + target.stats.def))));
-              soundManager.playAttackHit();
-
-              // Fill Soul Gauge
-              creature.soulGauge = Math.min(100, creature.soulGauge + 20);
-
-              const updatedHp = Math.max(0, target.currentHp - dmg);
               const base = CREATURE_DATABASE[creature.baseId];
               const tBase = CREATURE_DATABASE[target.baseId];
-              logMessage(`💥 ${base?.name} の攻撃！ ${tBase?.name} に ${dmg} のダメージ！`);
-              addFloatingText(`-${dmg}`, '#f87171');
+
+              // Giant Killing multiplier for low rarity creatures!
+              let giantKillingMult = 1.0;
+              let giantKillingText = '';
+              if (base?.rarity === 'C') {
+                giantKillingMult = 2.5;
+                giantKillingText = ' ⚡【下剋上ブースト!】';
+              } else if (base?.rarity === 'R') {
+                giantKillingMult = 1.8;
+                giantKillingText = ' ✨【ジャイアントキリング!】';
+              }
+
+              const dmg = Math.max(5, Math.floor(creature.stats.atk * giantKillingMult * (100 / (100 + target.stats.def))));
+              soundManager.playAttackHit();
+
+              // Fill Soul Gauge faster for low rarities
+              const soulGain = base?.rarity === 'C' ? 35 : base?.rarity === 'R' ? 25 : 20;
+              creature.soulGauge = Math.min(100, creature.soulGauge + soulGain);
+
+              const updatedHp = Math.max(0, target.currentHp - dmg);
+              logMessage(`💥 ${base?.name}${giantKillingText} の攻撃！ ${tBase?.name} に ${dmg} のダメージ！`);
+              addFloatingText(`-${dmg}`, base?.rarity === 'C' ? '#f59e0b' : '#f87171');
 
               const nextEnemies = [...currEnemies];
               nextEnemies[validIndex] = { ...target, currentHp: updatedHp };
@@ -440,23 +453,31 @@ export const BattleScreen: React.FC<Props> = ({
 
         if (base.skillType === 'heal') {
           // Heal all allies
+          let healMult = 2;
+          if (base.rarity === 'C') healMult = 5;
+          else if (base.rarity === 'R') healMult = 3.5;
+
           Object.keys(currTeam).forEach((id) => {
-            currTeam[id].currentHp = Math.min(currTeam[id].maxHp, currTeam[id].currentHp + c.stats.atk * 2);
+            currTeam[id].currentHp = Math.min(currTeam[id].maxHp, currTeam[id].currentHp + c.stats.atk * healMult);
           });
           logMessage(`✨ 必殺技発動！ 【${base.skillName}】 味方全体のHPが大回復！`);
           addFloatingText('全快!', '#34d399');
         } else {
-          // Attack enemies
+          // Attack enemies with Giant Killing multiplier for C/R rarities
+          let skillMult = 2.5;
+          if (base.rarity === 'C') skillMult = 6.0; // Huge 6x damage for C rarity Soultimate!
+          else if (base.rarity === 'R') skillMult = 4.0; // 4x damage for R rarity Soultimate!
+
           setEnemies((prevEnemies) => {
             const nextEnemies = prevEnemies.map((e) => {
               if (e.currentHp <= 0) return e;
-              const skillDmg = Math.floor(c.stats.atk * 2.5);
+              const skillDmg = Math.floor(c.stats.atk * skillMult);
               addFloatingText(`🔥 必殺技 -${skillDmg}`, '#f43f5e');
               return { ...e, currentHp: Math.max(0, e.currentHp - skillDmg) };
             });
             return nextEnemies;
           });
-          logMessage(`⚡ 必殺技発動！ 【${base.skillName}】 敵全体に超絶ダメージ！！`);
+          logMessage(`⚡ 必殺技発動！ 【${base.skillName}】 (${base.rarity}レア下剋上パワー!) 敵全体に超絶爆発ダメージ！！`);
         }
 
         return { ...currTeam };

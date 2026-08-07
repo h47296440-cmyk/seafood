@@ -91,6 +91,11 @@ export const CreatureCard: React.FC<Props> = ({
               {creature.specialTrait.iconSymbol} {creature.specialTrait.name}
             </span>
           )}
+          {base.rarity === 'C' && (
+            <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full border border-amber-500">
+              ⚡ 下剋上特効 (2.5倍ダメ)
+            </span>
+          )}
         </div>
       </div>
     );
@@ -128,6 +133,16 @@ export const CreatureCard: React.FC<Props> = ({
         {creature.specialTrait && (
           <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-2.5 py-0.5 rounded-full shadow-sm">
             {creature.specialTrait.iconSymbol} 【{creature.specialTrait.name}】
+          </span>
+        )}
+        {base.rarity === 'C' && (
+          <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full shadow-sm border border-amber-500">
+            ⚡ 爆速成長・下剋上特効 (2.5倍ダメ)
+          </span>
+        )}
+        {base.rarity === 'R' && (
+          <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-black bg-sky-500 text-white px-2 py-0.5 rounded-full shadow-sm">
+            ✨ 下剋上ブースト (1.8倍ダメ)
           </span>
         )}
       </div>

@@ -212,4 +212,74 @@ export const STAGES_DATABASE: Stage[] = [
       foodId: 'cosmic_jelly',
     },
   },
+
+  // エリア 7: 【裏エンドコンテンツ】深淵ヴォイド・アビスゾーン
+  {
+    id: 'stage_7_1',
+    name: '7-1 裏・水深100,000mの狂気',
+    area: 'エリア 7: 【裏】深淵ヴォイド',
+    recommendedLevel: 100,
+    enemies: [
+      { baseId: 'abyssal_leviathan', level: 100, captureChance: 0.03 },
+      { baseId: 'ex_ancient_kraken_god', level: 105, captureChance: 0.03 },
+    ],
+    boss: { baseId: 'ex_dragon_king_seahorse', level: 115, name: '裏BOSS: 終焉龍神ヴォイド' },
+    rewards: { coins: 80000, pearls: 5000, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_7_2',
+    name: '7-2 裏・ブラックホール海溝',
+    area: 'エリア 7: 【裏】深淵ヴォイド',
+    recommendedLevel: 130,
+    enemies: [
+      { baseId: 'god_poseidon_whale', level: 130, captureChance: 0.02 },
+      { baseId: 'ex_golden_ebifry_god', level: 135, captureChance: 0.02 },
+    ],
+    boss: { baseId: 'abyssal_leviathan', level: 150, name: '裏BOSS: 覚醒・深海冥王レヴィアタン' },
+    rewards: { coins: 120000, pearls: 8000, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_7_3',
+    name: '7-3 裏・下剋上！低レア魚の覚醒試練',
+    area: 'エリア 7: 【裏】深淵ヴォイド',
+    recommendedLevel: 160,
+    enemies: [
+      { baseId: 'mecha_megalodon', level: 160, captureChance: 0.05 },
+      { baseId: 'ex_dragon_king_seahorse', level: 165, captureChance: 0.03 },
+    ],
+    boss: { baseId: 'ex_ancient_kraken_god', level: 180, name: '裏BOSS: 超巨大古代クラーケン' },
+    rewards: { coins: 200000, pearls: 12000, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_7_4',
+    name: '7-4 裏・神々の終焉バトル領域',
+    area: 'エリア 7: 【裏】深淵ヴォイド',
+    recommendedLevel: 220,
+    enemies: [
+      { baseId: 'ex_golden_ebifry_god', level: 220, captureChance: 0.01 },
+      { baseId: 'ex_ancient_kraken_god', level: 230, captureChance: 0.01 },
+    ],
+    boss: { baseId: 'god_poseidon_whale', level: 260, name: '裏BOSS: 狂乱海神ポセイドン' },
+    rewards: { coins: 350000, pearls: 20000, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_7_5',
+    name: '7-5 【最終鬼畜】無限覇王レヴィアタン降臨',
+    area: 'エリア 7: 【裏】深淵ヴォイド',
+    recommendedLevel: 350,
+    enemies: [
+      { baseId: 'ex_dragon_king_seahorse', level: 350, captureChance: 0.01 },
+      { baseId: 'ex_ancient_kraken_god', level: 380, captureChance: 0.01 },
+    ],
+    boss: {
+      baseId: 'abyssal_leviathan',
+      level: 500,
+      name: 'GOD RAID: 【極解禁】次元破壊神レヴィアタン (Lv.500)',
+    },
+    rewards: {
+      coins: 1000000,
+      pearls: 50000,
+      foodId: 'cosmic_jelly',
+    },
+  },
 ];

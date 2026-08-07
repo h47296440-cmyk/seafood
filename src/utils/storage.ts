@@ -8,12 +8,28 @@ export function calculateCreatureStats(baseId: string, level: number) {
   if (!base) {
     return { hp: 100, atk: 20, def: 10, spd: 10 };
   }
-  const growthMultiplier = 1 + (level - 1) * 0.15;
+
+  // Low rarity creatures get massive growth bonuses (Giant Killing / Underdog Power!)
+  let growthRate = 0.15; // default for SR, UR, SSR, EX
+  let rarityBaseBonus = 1.0;
+
+  if (base.rarity === 'C') {
+    growthRate = 0.35; // Huge 35% stat growth per level for C rarity!
+    rarityBaseBonus = 1.5; // +50% base stats boost
+  } else if (base.rarity === 'R') {
+    growthRate = 0.28; // 28% stat growth per level for R rarity!
+    rarityBaseBonus = 1.3; // +30% base stats boost
+  } else if (base.rarity === 'SR') {
+    growthRate = 0.20;
+    rarityBaseBonus = 1.1;
+  }
+
+  const growthMultiplier = 1 + (level - 1) * growthRate;
   return {
-    hp: Math.floor(base.baseHp * growthMultiplier),
-    atk: Math.floor(base.baseAtk * growthMultiplier),
-    def: Math.floor(base.baseDef * growthMultiplier),
-    spd: Math.floor(base.baseSpd * growthMultiplier),
+    hp: Math.floor(base.baseHp * rarityBaseBonus * growthMultiplier),
+    atk: Math.floor(base.baseAtk * rarityBaseBonus * growthMultiplier),
+    def: Math.floor(base.baseDef * rarityBaseBonus * growthMultiplier),
+    spd: Math.floor(base.baseSpd * rarityBaseBonus * growthMultiplier),
   };
 }
 
