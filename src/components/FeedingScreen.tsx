@@ -3,17 +3,18 @@ import { PlayerState, PlayerCreature } from '../types';
 import { CREATURE_DATABASE } from '../data/creatures';
 import { FOOD_DATABASE } from '../data/foods';
 import { CreatureAvatar } from './CreatureAvatar';
-import { calculateCreatureStats } from '../utils/storage';
+import { calculateCreatureStats, calculateMaxExp } from '../utils/storage';
 import { soundManager } from '../utils/audio';
-import { Utensils, Heart, Zap, Shield, Sparkles, Award } from 'lucide-react';
+import { Utensils, Heart, Zap, Shield, Sparkles, Award, Dna, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface Props {
   playerState: PlayerState;
   onFeedCreature: (instanceId: string, foodId: string, expGained: number, newLevel: number) => void;
+  onEvolveCreature?: (instanceId: string, targetBaseId: string) => void;
 }
 
-export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature }) => {
+export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature, onEvolveCreature }) => {
   const [selectedInstanceId, setSelectedInstanceId] = useState<string>(
     playerState.inventory[0]?.instanceId || ''
   );
@@ -46,7 +47,7 @@ export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature }) 
     while (currentExp >= maxExp) {
       currentExp -= maxExp;
       currentLevel += 1;
-      maxExp = currentLevel * 100;
+      maxExp = calculateMaxExp(currentLevel, base.rarity);
       levelUpOccurred = true;
     }
 
@@ -60,6 +61,39 @@ export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature }) 
     }
 
     onFeedCreature(creature.instanceId, selectedFoodId, currentExp, currentLevel);
+  };
+
+  // Evolution trigger
+  const handleTriggerEvolution = () => {
+    if (!creature || !base || !base.evolutionTo || !onEvolveCreature) return;
+    const evo = base.evolutionTo;
+    const targetBase = CREATURE_DATABASE[evo.targetBaseId];
+    if (!targetBase) return;
+
+    // Check Level condition
+    if (creature.level < evo.reqLevel) return;
+
+    // Check Materials condition
+    const mats = playerState.materials || { evolutionPearl: 0, abyssStone: 0, dragonTear: 0 };
+    const pReq = evo.reqMaterials?.evolutionPearl || 0;
+    const sReq = evo.reqMaterials?.abyssStone || 0;
+    const tReq = evo.reqMaterials?.dragonTear || 0;
+
+    if (
+      (mats.evolutionPearl || 0) < pReq ||
+      (mats.abyssStone || 0) < sReq ||
+      (mats.dragonTear || 0) < tReq
+    ) {
+      return;
+    }
+
+    soundManager.playFanfare();
+    confetti({ particleCount: 120, spread: 100, origin: { y: 0.5 } });
+
+    onEvolveCreature(creature.instanceId, evo.targetBaseId);
+    setFeedingMessage(
+      `✨ 覚醒成功！ 【${base.name}】が第二形態【${targetBase.name}】へ進化を遂げた！`
+    );
   };
 
   return (
@@ -136,6 +170,115 @@ export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature }) 
               {FOOD_DATABASE[base.favoriteFoodId]?.name}
             </span>
           </div>
+
+          {/* Evolution (第二形態・覚醒進化) Card */}
+          {base.evolutionTo && (() => {
+            const evo = base.evolutionTo;
+            const targetBase = CREATURE_DATABASE[evo.targetBaseId];
+            if (!targetBase) return null;
+
+            const mats = playerState.materials || { evolutionPearl: 0, abyssStone: 0, dragonTear: 0 };
+            const pReq = evo.reqMaterials?.evolutionPearl || 0;
+            const sReq = evo.reqMaterials?.abyssStone || 0;
+            const tReq = evo.reqMaterials?.dragonTear || 0;
+
+            const lvlMet = creature.level >= evo.reqLevel;
+            const pMet = (mats.evolutionPearl || 0) >= pReq;
+            const sMet = (mats.abyssStone || 0) >= sReq;
+            const tMet = (mats.dragonTear || 0) >= tReq;
+            const canEvolve = lvlMet && pMet && sMet && tMet;
+
+            return (
+              <div className="mt-3 p-3.5 bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-900 rounded-2xl border border-purple-500/50 text-white space-y-3 shadow-lg">
+                <div className="flex items-center justify-between border-b border-purple-800/60 pb-2">
+                  <div className="flex items-center gap-1.5">
+                    <Dna className="w-5 h-5 text-purple-400" />
+                    <span className="text-xs font-black text-purple-200">第二形態 覚醒進化ルート</span>
+                  </div>
+                  <span className="text-[10px] font-extrabold bg-purple-900 text-purple-300 px-2 py-0.5 rounded-full border border-purple-700">
+                    EX級ステータス覚醒
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between bg-purple-900/40 p-2.5 rounded-xl border border-purple-700/50">
+                  <div className="flex items-center gap-2">
+                    <CreatureAvatar svgType={base.svgType} element={base.element} size={40} />
+                    <div>
+                      <p className="text-[11px] font-bold text-slate-300">{base.name}</p>
+                      <p className="text-[10px] text-purple-300">Lv.{creature.level}</p>
+                    </div>
+                  </div>
+
+                  <ArrowRight className="w-5 h-5 text-purple-400 animate-pulse" />
+
+                  <div className="flex items-center gap-2">
+                    <CreatureAvatar svgType={targetBase.svgType} element={targetBase.element} size={48} />
+                    <div>
+                      <p className="text-xs font-black text-amber-300">{targetBase.name}</p>
+                      <span className="text-[9px] font-black bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded">
+                        {targetBase.rarity}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Requirements Checklist */}
+                <div className="space-y-1.5 text-xs font-bold bg-slate-900/80 p-2.5 rounded-xl border border-purple-800/40">
+                  <p className="text-[11px] text-purple-300 mb-1">【覚醒進化条件】</p>
+
+                  <div className="flex items-center justify-between">
+                    <span className={lvlMet ? 'text-emerald-400' : 'text-slate-400'}>
+                      • 必要レベル (Lv.{evo.reqLevel}以上):
+                    </span>
+                    <span className={lvlMet ? 'text-emerald-400 font-extrabold' : 'text-rose-400'}>
+                      Lv.{creature.level} / Lv.{evo.reqLevel}
+                    </span>
+                  </div>
+
+                  {pReq > 0 && (
+                    <div className="flex items-center justify-between">
+                      <span className={pMet ? 'text-emerald-400' : 'text-slate-400'}>
+                        • 進化の真珠:
+                      </span>
+                      <span className={pMet ? 'text-emerald-400 font-extrabold' : 'text-rose-400'}>
+                        {mats.evolutionPearl || 0} / {pReq} 個
+                      </span>
+                    </div>
+                  )}
+
+                  {sReq > 0 && (
+                    <div className="flex items-center justify-between">
+                      <span className={sMet ? 'text-emerald-400' : 'text-slate-400'}>
+                        • 深海の秘石:
+                      </span>
+                      <span className={sMet ? 'text-emerald-400 font-extrabold' : 'text-rose-400'}>
+                        {mats.abyssStone || 0} / {sReq} 個
+                      </span>
+                    </div>
+                  )}
+
+                  {tReq > 0 && (
+                    <div className="flex items-center justify-between">
+                      <span className={tMet ? 'text-emerald-400' : 'text-slate-400'}>
+                        • 竜宮の結晶:
+                      </span>
+                      <span className={tMet ? 'text-emerald-400 font-extrabold' : 'text-rose-400'}>
+                        {mats.dragonTear || 0} / {tReq} 個
+                      </span>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  disabled={!canEvolve}
+                  onClick={handleTriggerEvolution}
+                  className="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs rounded-xl shadow-md transition-all active:scale-95 disabled:opacity-40 flex items-center justify-center gap-1.5"
+                >
+                  <Dna className="w-4 h-4" /> 第二形態へ覚醒進化させる！
+                </button>
+              </div>
+            );
+          })()}
         </div>
       )}
 

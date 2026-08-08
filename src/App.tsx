@@ -4,6 +4,8 @@ import {
   savePlayerState,
   resetPlayerSaveData,
   createPlayerCreatureInstance,
+  calculateCreatureStats,
+  calculateMaxExp,
 } from './utils/storage';
 import { PlayerState, Stage, GachaResult, SpecialTrait } from './types';
 import { CREATURE_DATABASE } from './data/creatures';
@@ -23,6 +25,7 @@ import { QuestModal } from './components/QuestModal';
 import { VersionModal } from './components/VersionModal';
 import { CoinShopModal } from './components/CoinShopModal';
 import { SellCreaturesModal } from './components/SellCreaturesModal';
+import { EndlessColosseumModal } from './components/EndlessColosseumModal';
 
 // 20 Feature Modals
 import { GeneLabModal } from './components/GeneLabModal';
@@ -334,16 +337,13 @@ export default function App() {
       inventory: prev.inventory.map((c) => {
         if (c.instanceId === instanceId) {
           const base = CREATURE_DATABASE[c.baseId];
-          const stats = {
-            hp: Math.floor(base.baseHp * (1 + (newLevel - 1) * 0.15)),
-            atk: Math.floor(base.baseAtk * (1 + (newLevel - 1) * 0.15)),
-            def: Math.floor(base.baseDef * (1 + (newLevel - 1) * 0.15)),
-            spd: Math.floor(base.baseSpd * (1 + (newLevel - 1) * 0.15)),
-          };
+          const stats = calculateCreatureStats(c.baseId, newLevel, c.rebirthCount, c.personality, c.mutations);
+          const maxExp = calculateMaxExp(newLevel, base ? base.rarity : 'C');
           return {
             ...c,
             exp: newExp,
             level: newLevel,
+            maxExp,
             stats,
           };
         }
@@ -354,6 +354,80 @@ export default function App() {
     triggerQuestProgress('q_feed');
     triggerQuestProgress('q_beginner_feed');
     triggerQuestProgress('q_feed_10');
+  };
+
+  // Evolution Handler (第二形態覚醒)
+  const handleEvolveCreature = (instanceId: string, targetBaseId: string) => {
+    updateState((prev) => {
+      const targetBase = CREATURE_DATABASE[targetBaseId];
+      if (!targetBase) return prev;
+
+      const sourceCreature = prev.inventory.find((c) => c.instanceId === instanceId);
+      if (!sourceCreature) return prev;
+
+      const sourceBase = CREATURE_DATABASE[sourceCreature.baseId];
+      const evoReq = sourceBase?.evolutionTo;
+
+      let nextMaterials = { ...(prev.materials || { evolutionPearl: 0, abyssStone: 0, dragonTear: 0 }) };
+      if (evoReq?.reqMaterials) {
+        if (evoReq.reqMaterials.evolutionPearl) {
+          nextMaterials.evolutionPearl = Math.max(0, (nextMaterials.evolutionPearl || 0) - evoReq.reqMaterials.evolutionPearl);
+        }
+        if (evoReq.reqMaterials.abyssStone) {
+          nextMaterials.abyssStone = Math.max(0, (nextMaterials.abyssStone || 0) - evoReq.reqMaterials.abyssStone);
+        }
+        if (evoReq.reqMaterials.dragonTear) {
+          nextMaterials.dragonTear = Math.max(0, (nextMaterials.dragonTear || 0) - evoReq.reqMaterials.dragonTear);
+        }
+      }
+
+      const nextInventory = prev.inventory.map((c) => {
+        if (c.instanceId === instanceId) {
+          const stats = calculateCreatureStats(targetBaseId, c.level, c.rebirthCount, c.personality, c.mutations);
+          const maxExp = calculateMaxExp(c.level, targetBase.rarity);
+          return {
+            ...c,
+            baseId: targetBaseId,
+            stats,
+            maxExp,
+          };
+        }
+        return c;
+      });
+
+      const nextCodex = prev.codexCaptured.includes(targetBaseId)
+        ? prev.codexCaptured
+        : [...prev.codexCaptured, targetBaseId];
+
+      return {
+        ...prev,
+        materials: nextMaterials,
+        inventory: nextInventory,
+        codexCaptured: nextCodex,
+      };
+    });
+  };
+
+  // Colosseum Milestone Rewards
+  const handleColosseumReward = (waveCleared: number, rewardEggBaseId: string) => {
+    updateState((prev) => {
+      const newEgg = createPlayerCreatureInstance(rewardEggBaseId, 1);
+      const nextCodex = prev.codexCaptured.includes(rewardEggBaseId)
+        ? prev.codexCaptured
+        : [...prev.codexCaptured, rewardEggBaseId];
+
+      return {
+        ...prev,
+        maxColosseumWave: Math.max(prev.maxColosseumWave || 0, waveCleared),
+        inventory: [...prev.inventory, newEgg],
+        codexCaptured: nextCodex,
+        materials: {
+          evolutionPearl: (prev.materials?.evolutionPearl || 0) + 2,
+          abyssStone: (prev.materials?.abyssStone || 0) + 2,
+          dragonTear: (prev.materials?.dragonTear || 0) + 2,
+        },
+      };
+    });
   };
 
   // Fuse / Cross-breed Evolution Handler
@@ -735,6 +809,7 @@ export default function App() {
           <FeedingScreen
             playerState={playerState}
             onFeedCreature={handleFeedCreature}
+            onEvolveCreature={handleEvolveCreature}
           />
         )}
 
@@ -835,6 +910,14 @@ export default function App() {
         <EndlessTowerModal
           playerState={playerState}
           onClearFloor={handleClearTowerFloor}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'colosseum' && (
+        <EndlessColosseumModal
+          playerState={playerState}
+          onColosseumReward={handleColosseumReward}
           onClose={() => setActiveModal(null)}
         />
       )}

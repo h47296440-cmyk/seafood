@@ -59,6 +59,21 @@ export function calculateCreatureStats(
   return baseCalc;
 }
 
+export function calculateMaxExp(level: number, rarity = 'C'): number {
+  const rarityMults: Record<string, number> = {
+    'C': 1.0,
+    'R': 1.25,
+    'SR': 1.6,
+    'SSR': 2.0,
+    'UR': 2.5,
+    'EX': 3.0,
+  };
+  const mult = rarityMults[rarity] || 1.0;
+  // Dynamic scaling: Level 1 starts around 100 * mult, growing exponentially
+  const expReq = Math.floor(100 * (1 + (level - 1) * 0.35 + Math.pow(level - 1, 1.25) * 0.2) * mult);
+  return Math.max(100, expReq);
+}
+
 export function createPlayerCreatureInstance(baseId: string, level = 1): PlayerCreature {
   const base = CREATURE_DATABASE[baseId];
 
@@ -73,12 +88,14 @@ export function createPlayerCreatureInstance(baseId: string, level = 1): PlayerC
   const randomPersonality = personalities[Math.floor(Math.random() * personalities.length)];
 
   const stats = calculateCreatureStats(baseId, level, 0, randomPersonality, []);
+  const maxExp = calculateMaxExp(level, base ? base.rarity : 'C');
+
   return {
     instanceId: 'c_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
     baseId,
     level,
     exp: 0,
-    maxExp: level * 100,
+    maxExp,
     currentHp: stats.hp,
     stats,
     soulGauge: 0,
@@ -258,6 +275,12 @@ export function getInitialPlayerState(): PlayerState {
     clearedStages: [],
     quests: DEFAULT_QUESTS,
     lastLoginDate: new Date().toISOString().split('T')[0],
+    materials: {
+      evolutionPearl: 5,
+      abyssStone: 5,
+      dragonTear: 5,
+    },
+    maxColosseumWave: 0,
   };
 }
 
@@ -274,6 +297,25 @@ export function loadPlayerState(): PlayerState {
         srTicket: 1,
         exTicket: 0,
       };
+    }
+
+    // Merge materials and colosseum defaults
+    if (!parsed.materials) {
+      parsed.materials = {
+        evolutionPearl: 5,
+        abyssStone: 5,
+        dragonTear: 5,
+      };
+    }
+    if (parsed.maxColosseumWave === undefined) parsed.maxColosseumWave = 0;
+
+    // Recalculate maxExp for inventory creatures if needed
+    if (parsed.inventory && Array.isArray(parsed.inventory)) {
+      parsed.inventory.forEach((c) => {
+        const base = CREATURE_DATABASE[c.baseId];
+        const correctMaxExp = calculateMaxExp(c.level, base ? base.rarity : 'C');
+        c.maxExp = correctMaxExp;
+      });
     }
 
     // Merge 20 feature persistent defaults

@@ -42,6 +42,16 @@ export interface EquipmentItem {
   };
 }
 
+export interface EvolutionRequirement {
+  targetBaseId: string; // The baseId of Form 2 / Awakened Form
+  reqLevel: number;     // e.g. 20
+  reqMaterials: {
+    evolutionPearl?: number; // 進化の真珠
+    abyssStone?: number;     // 深海の秘石
+    dragonTear?: number;     // 竜宮の結晶
+  };
+}
+
 export interface BaseCreature {
   id: string;
   name: string;
@@ -61,6 +71,7 @@ export interface BaseCreature {
   description: string;
   svgType: string;
   evolutionFrom?: [string, string]; // Fusion requirement IDs
+  evolutionTo?: EvolutionRequirement; // Second Form (Awakening) evolution info
 }
 
 export interface PlayerCreature {
@@ -215,7 +226,13 @@ export interface PlayerState {
   towerHighFloor?: number;
   raidBossHp?: number;
   raidTotalDamage?: number;
-  emergencyEventTime?: number | null; // emergency Kaiju timer
+  // v3.0 Evolution Materials & Colosseum State
+  materials?: {
+    evolutionPearl?: number; // 進化の真珠
+    abyssStone?: number;     // 深海の秘石
+    dragonTear?: number;     // 竜宮の結晶
+  };
+  maxColosseumWave?: number;
 }
 
 export interface GachaResult {

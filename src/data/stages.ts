@@ -282,4 +282,56 @@ export const STAGES_DATABASE: Stage[] = [
       foodId: 'cosmic_jelly',
     },
   },
+
+  // エリア 8: 新海域・深海竜宮神殿
+  {
+    id: 'stage_8_1',
+    name: '8-1 竜宮回廊の守護者',
+    area: 'エリア 8: 深海竜宮神殿',
+    recommendedLevel: 50,
+    enemies: [
+      { baseId: 'tuna_knight', level: 50, captureChance: 0.15 },
+      { baseId: 'cosmic_oarfish', level: 52, captureChance: 0.12 },
+    ],
+    boss: { baseId: 'tuna_emperor', level: 55, name: 'BOSS: 覇王マグロゼウス' },
+    rewards: { coins: 30000, pearls: 2500, foodId: 'golden_caviar' },
+  },
+  {
+    id: 'stage_8_2',
+    name: '8-2 竜宮大神殿の決戦',
+    area: 'エリア 8: 深海竜宮神殿',
+    recommendedLevel: 65,
+    enemies: [
+      { baseId: 'crimson_salmon_dragon', level: 65, captureChance: 0.1 },
+      { baseId: 'shrimp_god', level: 68, captureChance: 0.08 },
+    ],
+    boss: { baseId: 'egg_golden_dragon', level: 75, name: 'BOSS: 覚醒・黄金龍王神' },
+    rewards: { coins: 50000, pearls: 4000, foodId: 'cosmic_jelly' },
+  },
+
+  // エリア 9: 覚醒終焉・アビスコアゾーン
+  {
+    id: 'stage_9_1',
+    name: '9-1 冥王の覚醒領域',
+    area: 'エリア 9: アビスコアゾーン',
+    recommendedLevel: 80,
+    enemies: [
+      { baseId: 'abyssal_leviathan', level: 80, captureChance: 0.05 },
+      { baseId: 'egg_demon_kraken', level: 85, captureChance: 0.04 },
+    ],
+    boss: { baseId: 'egg_ancient_leviathan', level: 90, name: 'BOSS: 覚醒・古代神海竜' },
+    rewards: { coins: 80000, pearls: 6000, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_9_2',
+    name: '9-2 【聖域解禁】聖海神の試練',
+    area: 'エリア 9: アビスコアゾーン',
+    recommendedLevel: 100,
+    enemies: [
+      { baseId: 'god_poseidon_whale', level: 100, captureChance: 0.02 },
+      { baseId: 'ex_golden_ebifry_god', level: 105, captureChance: 0.02 },
+    ],
+    boss: { baseId: 'egg_holy_poseidon', level: 120, name: 'BOSS: 覚醒・聖海神ポセイドン' },
+    rewards: { coins: 150000, pearls: 10000, foodId: 'cosmic_jelly' },
+  },
 ];

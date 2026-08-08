@@ -282,131 +282,54 @@ export const HomeScreen: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Secret Facilities Hub Grid (本気の裏20大機能) */}
-      <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-4 rounded-3xl border border-indigo-500/40 text-white shadow-lg space-y-3">
-        <div className="flex items-center justify-between border-b border-indigo-500/30 pb-2">
+      {/* Special Facilities (転生 & バフ機能) */}
+      <div className="bg-gradient-to-br from-slate-900 via-sky-950 to-indigo-950 p-4 rounded-3xl border border-sky-500/40 text-white shadow-lg space-y-3">
+        <div className="flex items-center justify-between border-b border-sky-500/30 pb-2">
           <div className="flex items-center gap-1.5">
-            <span className="p-1.5 bg-indigo-900 rounded-xl text-base">⚡</span>
-            <h3 className="text-sm font-black text-indigo-300">深海秘密施設 & エグい20大機能</h3>
+            <span className="p-1.5 bg-sky-900 rounded-xl text-base">✨</span>
+            <h3 className="text-sm font-black text-sky-200">特殊施設 & 限界突破</h3>
           </div>
-          <span className="text-[10px] font-extrabold bg-indigo-900 text-indigo-200 px-2 py-0.5 rounded-full border border-indigo-700">
-            特別解禁中
+          <span className="text-[10px] font-extrabold bg-sky-900 text-sky-200 px-2 py-0.5 rounded-full border border-sky-700">
+            特別強化中
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            onClick={() => onOpenModal('gene_lab')}
-            className="p-2.5 rounded-2xl bg-purple-950/80 border border-purple-500/40 hover:border-purple-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">🧬</span>
-            <span className="text-[10px] font-black text-purple-200">遺伝子改造</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('dark_auction')}
-            className="p-2.5 rounded-2xl bg-amber-950/80 border border-amber-500/40 hover:border-amber-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">⚖️</span>
-            <span className="text-[10px] font-black text-amber-200">闇市競り市</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('raid')}
-            className="p-2.5 rounded-2xl bg-rose-950/80 border border-rose-500/40 hover:border-rose-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">🐉</span>
-            <span className="text-[10px] font-black text-rose-200">魔獣レイド</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('casino')}
-            className="p-2.5 rounded-2xl bg-amber-950/80 border border-amber-500/40 hover:border-amber-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">🎰</span>
-            <span className="text-[10px] font-black text-amber-200">カジノ賭け</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('tower')}
-            className="p-2.5 rounded-2xl bg-indigo-950/80 border border-indigo-500/40 hover:border-indigo-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">🏰</span>
-            <span className="text-[10px] font-black text-indigo-200">無限タワー</span>
-          </button>
-
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             onClick={() => onOpenModal('rebirth')}
-            className="p-2.5 rounded-2xl bg-sky-950/80 border border-sky-500/40 hover:border-sky-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-sky-900 to-indigo-900 border border-sky-400/50 hover:border-sky-300 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow-md group"
           >
-            <span className="text-xl mb-1">♻️</span>
-            <span className="text-[10px] font-black text-sky-200">限界突破転生</span>
+            <span className="text-2xl mb-1 group-hover:scale-110 transition-transform">♻️</span>
+            <span className="text-xs font-black text-sky-100">限界突破 転生オーバーリバース</span>
+            <span className="text-[10px] text-sky-300 mt-0.5">Lv.50以上でステータス上限突破</span>
           </button>
 
           <button
-            onClick={() => onOpenModal('equipment')}
-            className="p-2.5 rounded-2xl bg-teal-950/80 border border-teal-500/40 hover:border-teal-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
+            onClick={() => onNavigateTab('feed')}
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-900 to-orange-900 border border-amber-400/50 hover:border-amber-300 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow-md group"
           >
-            <span className="text-xl mb-1">🛡️</span>
-            <span className="text-[10px] font-black text-teal-200">深海装備</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('kitchen')}
-            className="p-2.5 rounded-2xl bg-orange-950/80 border border-orange-500/40 hover:border-orange-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">🍳</span>
-            <span className="text-[10px] font-black text-orange-200">海鮮調理</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('aquarium')}
-            className="p-2.5 rounded-2xl bg-cyan-950/80 border border-cyan-500/40 hover:border-cyan-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">🐠</span>
-            <span className="text-[10px] font-black text-cyan-200">水槽鑑賞</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('expedition')}
-            className="p-2.5 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 hover:border-emerald-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">🧭</span>
-            <span className="text-[10px] font-black text-emerald-200">遠征派遣</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('pvp')}
-            className="p-2.5 rounded-2xl bg-yellow-950/80 border border-yellow-500/40 hover:border-yellow-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">👑</span>
-            <span className="text-[10px] font-black text-yellow-200">PVPデュエル</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('disassembler')}
-            className="p-2.5 rounded-2xl bg-emerald-950/80 border border-emerald-500/40 hover:border-emerald-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">♻️</span>
-            <span className="text-[10px] font-black text-emerald-200">魚類分解</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('artifacts')}
-            className="p-2.5 rounded-2xl bg-amber-950/80 border border-amber-500/40 hover:border-amber-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow"
-          >
-            <span className="text-xl mb-1">🏛️</span>
-            <span className="text-[10px] font-black text-amber-200">秘宝アチーブ</span>
-          </button>
-
-          <button
-            onClick={() => onOpenModal('devil_pact')}
-            className="p-2.5 rounded-2xl bg-rose-950/80 border border-rose-500/40 hover:border-rose-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow col-span-2"
-          >
-            <span className="text-xl mb-1">😈</span>
-            <span className="text-[10px] font-black text-rose-200">闇のデビル契約 (ハイリスク高火力)</span>
+            <span className="text-2xl mb-1 group-hover:scale-110 transition-transform">🧪</span>
+            <span className="text-xs font-black text-amber-100">バフ強化 & 覚醒進化</span>
+            <span className="text-[10px] text-amber-300 mt-0.5">大好物バフ＋第二形態への覚醒</span>
           </button>
         </div>
+
+        {/* Endless Colosseum Banner */}
+        <button
+          onClick={() => onOpenModal('colosseum')}
+          className="w-full mt-2 p-3 rounded-2xl bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 border border-amber-300/50 hover:border-amber-200 text-white flex items-center justify-between transition-all active:scale-95 shadow-lg group"
+        >
+          <div className="flex items-center gap-2 text-left">
+            <span className="text-2xl group-hover:scale-110 transition-transform">🏆</span>
+            <div>
+              <p className="text-xs font-black text-white">エンドレスコロシアム (WAVE生還戦)</p>
+              <p className="text-[10px] text-amber-100">WAVEを進めて5大タマゴ＆進化素材を獲得！</p>
+            </div>
+          </div>
+          <span className="text-xs font-black bg-amber-400 text-slate-950 px-2.5 py-1 rounded-xl shadow">
+            挑戦
+          </span>
+        </button>
       </div>
 
       {/* All Owned Creatures List */}
