@@ -22,6 +22,8 @@ import {
   Flame,
   CheckCircle2,
   XCircle,
+  Coins,
+  Gift,
 } from 'lucide-react';
 
 interface Props {
@@ -245,12 +247,49 @@ export const BattleScreen: React.FC<Props> = ({
     setIsInBattle(true);
   };
 
-  // Start Endless Colosseum Battle
+  const colosseumWaveRef = useRef<number>(1);
+  useEffect(() => {
+    colosseumWaveRef.current = colosseumWave;
+  }, [colosseumWave]);
+
+  // Helper to generate a single Colosseum enemy with escalating stats
+  const createColosseumEnemySpec = (waveNum: number, slotIdx: number): BattleCreatureState => {
+    const allBaseKeys = Object.keys(CREATURE_DATABASE);
+    const randomKey = allBaseKeys[Math.floor(Math.random() * allBaseKeys.length)];
+    const base = CREATURE_DATABASE[randomKey] || CREATURE_DATABASE['tuna_recruit'];
+
+    // Steep power scaling per wave
+    const growthFactor = Math.pow(1.28, Math.min(waveNum, 80)) + waveNum * 0.75;
+    const level = Math.min(999, 3 + waveNum * 4 + slotIdx);
+
+    const hp = Math.floor((base.baseHp || 100) * growthFactor * 2.2);
+    const atk = Math.floor((base.baseAtk || 20) * growthFactor * 1.5);
+    const def = Math.floor((base.baseDef || 10) * growthFactor * 1.2);
+    const spd = Math.floor((base.baseSpd || 15) * (1 + waveNum * 0.12));
+
+    return {
+      instanceId: `colosseum_${waveNum}_${slotIdx}_${Date.now()}_${Math.random()}`,
+      baseId: randomKey,
+      level,
+      exp: 0,
+      maxExp: 100,
+      currentHp: hp,
+      maxHp: hp,
+      stats: { hp, atk, def, spd },
+      soulGauge: 0,
+      friendship: 0,
+      acquiredAt: Date.now(),
+      attackTimer: Math.random() * 30,
+    };
+  };
+
+  // Start Endless Colosseum Battle (3 enemies simultaneously)
   const handleStartColosseumBattle = () => {
     soundManager.playClick();
     setIsColosseumBattle(true);
     setColosseumWave(1);
     setColosseumKills(0);
+    colosseumWaveRef.current = 1;
     battleStartTimeRef.current = Date.now();
 
     // Initialize team state
@@ -268,43 +307,18 @@ export const BattleScreen: React.FC<Props> = ({
     });
     setTeamState(tState);
 
-    // Spawn first Colosseum enemy
-    spawnColosseumEnemy(1);
+    // Spawn 3 Colosseum enemies initially
+    const initialEnemies = [
+      createColosseumEnemySpec(1, 0),
+      createColosseumEnemySpec(1, 1),
+      createColosseumEnemySpec(1, 2),
+    ];
 
+    setEnemies(initialEnemies);
     setTargetEnemyIndex(0);
-    setBattleLogs([`🔥 エンドレスコロシアム WAVE 1 開幕！`]);
+    setBattleLogs([`🔥 エンドレスコロシアム WAVE 1 開幕！ (強敵3体並立)`]);
     setBattleResult(null);
     setIsInBattle(true);
-  };
-
-  // Helper to spawn a single Colosseum enemy for the given wave
-  const spawnColosseumEnemy = (waveNum: number) => {
-    const allBaseKeys = Object.keys(CREATURE_DATABASE);
-    const randomKey = allBaseKeys[Math.floor(Math.random() * allBaseKeys.length)];
-    const base = CREATURE_DATABASE[randomKey];
-
-    const level = Math.min(100, 3 + waveNum * 2);
-    const hp = Math.floor(base.baseHp * (1 + waveNum * 0.35));
-    const atk = Math.floor(base.baseAtk * (1 + waveNum * 0.25));
-    const def = Math.floor(base.baseDef * (1 + waveNum * 0.2));
-    const spd = Math.floor(base.baseSpd * (1 + waveNum * 0.15));
-
-    const enemy: BattleCreatureState = {
-      instanceId: `colosseum_enemy_${waveNum}_${Date.now()}`,
-      baseId: randomKey,
-      level,
-      exp: 0,
-      maxExp: 100,
-      currentHp: hp,
-      maxHp: hp,
-      stats: { hp, atk, def, spd },
-      soulGauge: 0,
-      friendship: 0,
-      acquiredAt: Date.now(),
-      attackTimer: 0,
-    };
-
-    setEnemies([enemy]);
   };
 
   // Rotate Wheel Left / Right
@@ -409,16 +423,16 @@ export const BattleScreen: React.FC<Props> = ({
               // Check if enemy defeated
               if (updatedHp <= 0) {
                 if (isColosseumBattle) {
-                  // Colosseum wave transition!
                   soundManager.playFanfare();
                   confetti({ particleCount: 30, spread: 50 });
+                  const currentW = colosseumWaveRef.current;
+                  const nextW = currentW + 1;
+
                   setColosseumKills((k) => k + 1);
-                  setColosseumWave((w) => {
-                    const nextW = w + 1;
-                    logMessage(`🎉 WAVE ${w} クリア！ 新しい強敵が連続参戦！ (通算 ${colosseumKills + 1}体撃破)`);
-                    setTimeout(() => spawnColosseumEnemy(nextW), 300);
-                    return nextW;
-                  });
+                  setColosseumWave(nextW);
+                  logMessage(`🎉 敵突破！ 新しい強敵が連続参戦！ (通算撃破数を更新)`);
+
+                  nextEnemies[validIndex] = createColosseumEnemySpec(nextW, validIndex);
                 }
               }
 
@@ -706,12 +720,37 @@ export const BattleScreen: React.FC<Props> = ({
           else if (base.rarity === 'R') skillMult = 4.0;
 
           setEnemies((prevEnemies) => {
+            let defeatedCount = 0;
             const nextEnemies = prevEnemies.map((e) => {
               if (e.currentHp <= 0) return e;
               const skillDmg = Math.floor(c.stats.atk * skillMult);
               addFloatingText(`🔥 必殺技 -${skillDmg}`, '#f43f5e');
-              return { ...e, currentHp: Math.max(0, e.currentHp - skillDmg) };
+              const updatedHp = Math.max(0, e.currentHp - skillDmg);
+              if (updatedHp <= 0) {
+                defeatedCount++;
+              }
+              return { ...e, currentHp: updatedHp };
             });
+
+            if (isColosseumBattle && defeatedCount > 0) {
+              soundManager.playFanfare();
+              confetti({ particleCount: 50, spread: 70 });
+              let currentW = colosseumWaveRef.current;
+
+              const replacedEnemies = nextEnemies.map((e, idx) => {
+                if (e.currentHp <= 0) {
+                  currentW += 1;
+                  return createColosseumEnemySpec(currentW, idx);
+                }
+                return e;
+              });
+
+              setColosseumKills((k) => k + defeatedCount);
+              setColosseumWave(currentW);
+              logMessage(`⚡ 必殺技で ${defeatedCount} 体撃破！ 新たなWAVEの強敵が乱入！`);
+              return replacedEnemies;
+            }
+
             return nextEnemies;
           });
           logMessage(`⚡ 必殺技発動！ 【${base.skillName}】 敵全体に超絶爆発ダメージ！！`);
@@ -793,29 +832,42 @@ export const BattleScreen: React.FC<Props> = ({
 
               {STAGES_DATABASE.filter((s) => !s.isStarChapter).map((stage) => {
                 const isRaid = stage.id.includes('raid');
+                const isReleaseMemorial = stage.id.includes('release_memorial');
                 const stars = playerState.stageStars?.[stage.id] || [false, false, false];
 
                 return (
                   <div
                     key={stage.id}
                     className={`p-3.5 rounded-3xl border transition-all ${
-                      isRaid
+                      isReleaseMemorial
+                        ? 'bg-gradient-to-r from-amber-950 via-slate-900 to-red-950 border-amber-400 text-white shadow-lg animate-pulse-subtle'
+                        : isRaid
                         ? 'bg-gradient-to-r from-purple-950 via-slate-900 to-slate-900 border-purple-500/50 text-white'
                         : 'bg-slate-900 border-slate-800 text-white'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-800">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                          isReleaseMemorial
+                            ? 'bg-amber-500 text-slate-950 border-amber-300 font-extrabold'
+                            : 'bg-sky-950 text-sky-300 border-sky-800'
+                        }`}>
                           {stage.area}
                         </span>
-                        <h3 className="text-sm font-black mt-1 text-sky-200">{stage.name}</h3>
+                        <h3 className={`text-sm font-black mt-1 ${isReleaseMemorial ? 'text-amber-300 text-base' : 'text-sky-200'}`}>
+                          {stage.name}
+                        </h3>
                         <p className="text-[11px] text-slate-400">推奨Lv.{stage.recommendedLevel}</p>
                       </div>
 
                       <button
                         onClick={() => handleStartStageBattle(stage)}
-                        className="py-2 px-3.5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black text-xs shadow-md transition-all flex items-center gap-1"
+                        className={`py-2 px-3.5 rounded-2xl active:scale-95 text-white font-black text-xs shadow-md transition-all flex items-center gap-1 ${
+                          isReleaseMemorial
+                            ? 'bg-gradient-to-r from-amber-500 to-red-500 text-slate-950 hover:brightness-110 shadow-amber-500/30 font-black'
+                            : 'bg-sky-600 hover:bg-sky-500'
+                        }`}
                       >
                         <Swords className="w-4 h-4" /> 出撃
                       </button>
@@ -1237,6 +1289,29 @@ export const BattleScreen: React.FC<Props> = ({
               <>
                 <Award className="w-14 h-14 text-amber-400 mx-auto animate-bounce" />
                 <h3 className="text-xl font-black text-amber-300">VICTORY！ 勝利達成！</h3>
+
+                {/* Stage Clear Rewards Card */}
+                {selectedStage?.rewards && (
+                  <div className="bg-slate-950 p-3 rounded-2xl border border-sky-500/40 text-left space-y-1.5">
+                    <p className="text-xs font-black text-sky-300 flex items-center gap-1">
+                      <Gift className="w-4 h-4 text-sky-400" /> ステージ獲得報酬:
+                    </p>
+                    <div className="flex items-center gap-3 text-xs font-bold text-slate-200 pt-0.5">
+                      <span className="flex items-center gap-1 text-amber-300">
+                        <Coins className="w-3.5 h-3.5 text-amber-400" /> +{selectedStage.rewards.coins}
+                      </span>
+                      <span className="flex items-center gap-1 text-sky-300">
+                        <Sparkles className="w-3.5 h-3.5 text-sky-400" /> +{selectedStage.rewards.pearls}
+                      </span>
+                      {selectedStage.rewards.foodId && FOOD_DATABASE[selectedStage.rewards.foodId] && (
+                        <span className="flex items-center gap-1 text-pink-300">
+                          <span>{FOOD_DATABASE[selectedStage.rewards.foodId].iconSymbol}</span>
+                          +{FOOD_DATABASE[selectedStage.rewards.foodId].name} ×2
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Achieved Stars Display */}
                 {selectedStage.starMissions && (

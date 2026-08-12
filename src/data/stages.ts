@@ -424,4 +424,27 @@ export const STAGES_DATABASE: Stage[] = [
     ],
     rewards: { coins: 50000, pearls: 3000, foodId: 'cosmic_jelly' },
   },
+
+  // リリリース記念特別イベントステージ
+  {
+    id: 'stage_release_memorial',
+    name: '【リリース記念】ツナボーイLv.500降臨！',
+    area: 'スペシャルイベント',
+    recommendedLevel: 50,
+    enemies: [
+      { baseId: 'tuna_recruit', level: 100, captureChance: 0.2 },
+      { baseId: 'tuna_recruit', level: 200, captureChance: 0.15 },
+    ],
+    boss: {
+      baseId: 'tuna_recruit',
+      level: 500,
+      name: 'BOSS: 【伝説の極致】ツナボーイ Lv.500',
+    },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'no_faint', description: '1体も倒されずに勝利する' },
+      { type: 'under_time', description: '60秒以内に勝利する', targetValue: 60 },
+    ],
+    rewards: { coins: 100000, pearls: 5000, foodId: 'golden_shrimp' },
+  },
 ];

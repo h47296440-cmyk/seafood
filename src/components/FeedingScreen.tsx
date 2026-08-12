@@ -3,7 +3,7 @@ import { PlayerState, PlayerCreature } from '../types';
 import { CREATURE_DATABASE } from '../data/creatures';
 import { FOOD_DATABASE } from '../data/foods';
 import { CreatureAvatar } from './CreatureAvatar';
-import { calculateCreatureStats, calculateMaxExp } from '../utils/storage';
+import { calculateCreatureStats, calculateMaxExp, getMaxLevelCap } from '../utils/storage';
 import { soundManager } from '../utils/audio';
 import { Utensils, Heart, Zap, Shield, Sparkles, Award, Dna, ArrowRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -29,6 +29,12 @@ export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature, on
     const foodCount = playerState.foods[selectedFoodId] || 0;
     if (foodCount <= 0) return;
 
+    const maxCap = getMaxLevelCap(playerState.clearedStages);
+    if (creature.level >= maxCap) {
+      setFeedingMessage(`⚠️ 現在のレベル上限（Lv.${maxCap}）に達しています！エリアを進めて上限を解放しよう！`);
+      return;
+    }
+
     const foodSpec = FOOD_DATABASE[selectedFoodId];
     if (!foodSpec) return;
 
@@ -45,6 +51,11 @@ export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature, on
     let levelUpOccurred = false;
 
     while (currentExp >= maxExp) {
+      if (currentLevel >= maxCap) {
+        currentLevel = maxCap;
+        currentExp = 0;
+        break;
+      }
       currentExp -= maxExp;
       currentLevel += 1;
       maxExp = calculateMaxExp(currentLevel, base.rarity);
@@ -118,8 +129,9 @@ export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature, on
               </span>
               <h3 className="text-lg font-black text-slate-800 mt-0.5">{base.name}</h3>
             </div>
-            <span className="text-sm font-black bg-slate-800 text-amber-300 px-3 py-1 rounded-2xl">
-              Lv.{creature.level}
+            <span className="text-xs font-black bg-slate-800 text-amber-300 px-3 py-1 rounded-2xl flex flex-col items-end">
+              <span>Lv.{creature.level}</span>
+              <span className="text-[9px] text-slate-400 font-normal">上限: Lv.{getMaxLevelCap(playerState.clearedStages)}</span>
             </span>
           </div>
 
