@@ -1,21 +1,41 @@
 import React from 'react';
 import { ElementType } from '../types';
+import { CREATURE_DATABASE } from '../data/creatures';
 
 interface Props {
-  svgType: string;
-  element: ElementType;
+  baseId?: string;
+  svgType?: string;
+  element?: ElementType;
   className?: string;
-  size?: number;
+  size?: number | 'sm' | 'md' | 'lg';
   isAnimated?: boolean;
 }
 
 export const CreatureAvatar: React.FC<Props> = ({
-  svgType,
-  element,
+  baseId,
+  svgType: propSvgType,
+  element: propElement,
   className = '',
   size = 80,
   isAnimated = false,
 }) => {
+  // Derive svgType and element if baseId is provided
+  const baseSpec = baseId ? CREATURE_DATABASE[baseId] : null;
+  const svgType = propSvgType || baseSpec?.svgType || 'tuna';
+  const element: ElementType = propElement || baseSpec?.element || 'water';
+
+  // Convert size string to number if string passed
+  let numericSize = 80;
+  if (typeof size === 'number') {
+    numericSize = size;
+  } else if (size === 'sm') {
+    numericSize = 48;
+  } else if (size === 'md') {
+    numericSize = 64;
+  } else if (size === 'lg') {
+    numericSize = 96;
+  }
+
   const getElementColor = (el: ElementType) => {
     switch (el) {
       case 'water':
@@ -30,6 +50,8 @@ export const CreatureAvatar: React.FC<Props> = ({
         return { main: '#475569', glow: '#94a3b8', bg: '#f1f5f9' };
       case 'cosmic':
         return { main: '#ec4899', glow: '#f472b6', bg: '#fce7f3' };
+      default:
+        return { main: '#3b82f6', glow: '#60a5fa', bg: '#dbeafe' };
     }
   };
 
@@ -372,8 +394,8 @@ export const CreatureAvatar: React.FC<Props> = ({
         isAnimated ? 'animate-bounce' : ''
       } ${className}`}
       style={{
-        width: size,
-        height: size,
+        width: numericSize,
+        height: numericSize,
         backgroundColor: colors.bg,
         boxShadow: `0 4px 14px ${colors.glow}40`,
       }}

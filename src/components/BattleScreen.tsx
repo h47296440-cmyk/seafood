@@ -170,16 +170,21 @@ export const BattleScreen: React.FC<Props> = ({
 
     // Spawn enemies
     const spawnedEnemies: BattleCreatureState[] = stage.enemies.map((eSpec, idx) => {
-      const base = CREATURE_DATABASE[eSpec.baseId];
+      const base = CREATURE_DATABASE[eSpec.baseId] || CREATURE_DATABASE['tuna_recruit'];
+      const baseHp = base?.baseHp || 100;
+      const baseAtk = base?.baseAtk || 20;
+      const baseDef = base?.baseDef || 10;
+      const baseSpd = base?.baseSpd || 15;
+
       const stats = {
-        hp: Math.floor(base.baseHp * (1 + (eSpec.level - 1) * 0.15)),
-        atk: Math.floor(base.baseAtk * (1 + (eSpec.level - 1) * 0.15)),
-        def: Math.floor(base.baseDef * (1 + (eSpec.level - 1) * 0.15)),
-        spd: Math.floor(base.baseSpd * (1 + (eSpec.level - 1) * 0.15)),
+        hp: Math.floor(baseHp * (1 + (eSpec.level - 1) * 0.15)),
+        atk: Math.floor(baseAtk * (1 + (eSpec.level - 1) * 0.15)),
+        def: Math.floor(baseDef * (1 + (eSpec.level - 1) * 0.15)),
+        spd: Math.floor(baseSpd * (1 + (eSpec.level - 1) * 0.15)),
       };
       return {
         instanceId: `enemy_${idx}_${Date.now()}`,
-        baseId: eSpec.baseId,
+        baseId: base ? eSpec.baseId : 'tuna_recruit',
         level: eSpec.level,
         exp: 0,
         maxExp: 100,
@@ -194,9 +199,14 @@ export const BattleScreen: React.FC<Props> = ({
     });
 
     if (stage.boss) {
-      const bossBase = CREATURE_DATABASE[stage.boss.baseId];
-      let bossHp = Math.floor(bossBase.baseHp * 2.5 * (1 + (stage.boss.level - 1) * 0.15));
-      let bossAtk = Math.floor(bossBase.baseAtk * 1.3 * (1 + (stage.boss.level - 1) * 0.15));
+      const bossBase = CREATURE_DATABASE[stage.boss.baseId] || CREATURE_DATABASE['tuna_emperor'];
+      const baseHp = bossBase?.baseHp || 200;
+      const baseAtk = bossBase?.baseAtk || 50;
+      const baseDef = bossBase?.baseDef || 30;
+      const baseSpd = bossBase?.baseSpd || 20;
+
+      let bossHp = Math.floor(baseHp * 2.5 * (1 + (stage.boss.level - 1) * 0.15));
+      let bossAtk = Math.floor(baseAtk * 1.3 * (1 + (stage.boss.level - 1) * 0.15));
 
       // Apply Star Chapter Boss Debuff if applicable
       if (stage.boss.isStarBoss && bossDebuffPercent > 0) {
@@ -208,8 +218,8 @@ export const BattleScreen: React.FC<Props> = ({
       const bossStats = {
         hp: bossHp,
         atk: bossAtk,
-        def: Math.floor(bossBase.baseDef * 1.3 * (1 + (stage.boss.level - 1) * 0.15)),
-        spd: Math.floor(bossBase.baseSpd * (1 + (stage.boss.level - 1) * 0.15)),
+        def: Math.floor(baseDef * 1.3 * (1 + (stage.boss.level - 1) * 0.15)),
+        spd: Math.floor(baseSpd * (1 + (stage.boss.level - 1) * 0.15)),
       };
       spawnedEnemies.push({
         instanceId: `boss_${Date.now()}`,
