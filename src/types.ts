@@ -138,11 +138,28 @@ export interface PlayerExpedition {
   isComplete: boolean;
 }
 
+export type StarConditionType =
+  | 'clear'
+  | 'under_time'
+  | 'r_or_lower_only'
+  | 'no_soultimate'
+  | 'soultimate_count'
+  | 'mono_element'
+  | 'no_faint';
+
+export interface StageStarMission {
+  type: StarConditionType;
+  description: string;
+  targetValue?: number;
+  targetElement?: ElementType;
+}
+
 export interface Stage {
   id: string;
   name: string;
   area: string;
   recommendedLevel: number;
+  isStarChapter?: boolean;
   enemies: {
     baseId: string;
     level: number;
@@ -152,7 +169,9 @@ export interface Stage {
     baseId: string;
     level: number;
     name: string;
+    isStarBoss?: boolean;
   };
+  starMissions?: [StageStarMission, StageStarMission, StageStarMission];
   rewards: {
     coins: number;
     pearls: number;
@@ -233,6 +252,7 @@ export interface PlayerState {
     dragonTear?: number;     // 竜宮の結晶
   };
   maxColosseumWave?: number;
+  stageStars?: Record<string, [boolean, boolean, boolean]>;
 }
 
 export interface GachaResult {

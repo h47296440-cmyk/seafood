@@ -85,7 +85,7 @@ export const EndlessColosseumModal: React.FC<Props> = ({
     let newLog = [`🗡️ チーム一斉攻撃！ 敵に ${dmg} ダメージを与えた！`];
 
     if (nextEnemyHp <= 0) {
-      soundManager.playFanfare();
+      soundManager.playVictory();
       confetti({ particleCount: 50, spread: 60 });
       setIsVictory(true);
       setBattleFinished(true);
@@ -99,7 +99,7 @@ export const EndlessColosseumModal: React.FC<Props> = ({
     }
 
     // Enemy Counter Attack
-    soundManager.playEnemyAttack();
+    soundManager.playAttackHit();
     let currentHpCopy = [...teamHpList];
     let aliveIndices = currentHpCopy.map((hp, idx) => (hp > 0 ? idx : -1)).filter((i) => i !== -1);
 

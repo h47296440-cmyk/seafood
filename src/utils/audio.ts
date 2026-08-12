@@ -211,4 +211,12 @@ export const soundManager = {
       osc.stop(now + note.time + note.dur);
     });
   },
+
+  playFanfare() {
+    this.playVictory();
+  },
+
+  playEnemyAttack() {
+    this.playAttackHit();
+  },
 };

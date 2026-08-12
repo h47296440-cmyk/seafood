@@ -316,18 +316,18 @@ export const HomeScreen: React.FC<Props> = ({
 
         {/* Endless Colosseum Banner */}
         <button
-          onClick={() => onOpenModal('colosseum')}
+          onClick={() => onNavigateTab('battle')}
           className="w-full mt-2 p-3 rounded-2xl bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 border border-amber-300/50 hover:border-amber-200 text-white flex items-center justify-between transition-all active:scale-95 shadow-lg group"
         >
           <div className="flex items-center gap-2 text-left">
             <span className="text-2xl group-hover:scale-110 transition-transform">🏆</span>
             <div>
-              <p className="text-xs font-black text-white">エンドレスコロシアム (WAVE生還戦)</p>
-              <p className="text-[10px] text-amber-100">WAVEを進めて5大タマゴ＆進化素材を獲得！</p>
+              <p className="text-xs font-black text-white">エンドレスコロシアム (WAVE連続生還戦)</p>
+              <p className="text-[10px] text-amber-100">敵を倒すと次々代わりの敵が出現！極限生還へ挑め！</p>
             </div>
           </div>
           <span className="text-xs font-black bg-amber-400 text-slate-950 px-2.5 py-1 rounded-xl shadow">
-            挑戦
+            出撃
           </span>
         </button>
       </div>

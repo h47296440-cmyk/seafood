@@ -12,6 +12,11 @@ export const STAGES_DATABASE: Stage[] = [
       { baseId: 'clownfish_star', level: 1, captureChance: 0.65 },
     ],
     boss: { baseId: 'shrimp_boxer', level: 2, name: 'BOSS: エビボクサー' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '30秒以内に勝利する', targetValue: 30 },
+      { type: 'r_or_lower_only', description: '全員R以下のキャラ編成で勝利' },
+    ],
     rewards: { coins: 300, pearls: 50, foodId: 'plankton' },
   },
   {
@@ -24,6 +29,11 @@ export const STAGES_DATABASE: Stage[] = [
       { baseId: 'scallop_shield', level: 3, captureChance: 0.55 },
     ],
     boss: { baseId: 'puffer_bomb', level: 4, name: 'BOSS: ハリセンボンボン' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'no_soultimate', description: '必殺技を使わずに勝利する' },
+      { type: 'no_faint', description: '1体も倒されずに勝利する' },
+    ],
     rewards: { coins: 500, pearls: 80, foodId: 'plankton' },
   },
   {
@@ -36,6 +46,11 @@ export const STAGES_DATABASE: Stage[] = [
       { baseId: 'octopus_painter', level: 5, captureChance: 0.45 },
     ],
     boss: { baseId: 'volt_eel', level: 7, name: 'BOSS: シビレウナギ男爵' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'mono_element', description: '水属性のみの編成で勝利', targetElement: 'water' },
+      { type: 'soultimate_count', description: '必殺技を2回以上発動して勝利', targetValue: 2 },
+    ],
     rewards: { coins: 800, pearls: 120, foodId: 'krill' },
   },
 
@@ -50,6 +65,11 @@ export const STAGES_DATABASE: Stage[] = [
       { baseId: 'shrimp_boxer', level: 9, captureChance: 0.4 },
     ],
     boss: { baseId: 'squid_ninja', level: 11, name: 'BOSS: ニンジャスライドイカ' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '35秒以内に勝利する', targetValue: 35 },
+      { type: 'r_or_lower_only', description: '全員R以下のキャラ編成で勝利' },
+    ],
     rewards: { coins: 1200, pearls: 150, foodId: 'krill' },
   },
   {
@@ -62,6 +82,11 @@ export const STAGES_DATABASE: Stage[] = [
       { baseId: 'jellyfish_spark', level: 13, captureChance: 0.35 },
     ],
     boss: { baseId: 'thunder_prawn', level: 15, name: 'BOSS: 電撃将軍クルマエビ' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'no_soultimate', description: '必殺技を使わずに勝利する' },
+      { type: 'no_faint', description: '1体も倒されずに勝利する' },
+    ],
     rewards: { coins: 1800, pearls: 200, foodId: 'kelp' },
   },
   {
@@ -74,6 +99,11 @@ export const STAGES_DATABASE: Stage[] = [
       { baseId: 'volt_eel', level: 16, captureChance: 0.3 },
     ],
     boss: { baseId: 'crab_gladiator', level: 18, name: 'BOSS: ズワイグラディエーター' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'soultimate_count', description: '必殺技を3回以上発動して勝利', targetValue: 3 },
+      { type: 'under_time', description: '40秒以内に勝利する', targetValue: 40 },
+    ],
     rewards: { coins: 2500, pearls: 250, foodId: 'kelp' },
   },
 
@@ -108,10 +138,10 @@ export const STAGES_DATABASE: Stage[] = [
     area: 'エリア 3: 深海トレンチ',
     recommendedLevel: 28,
     enemies: [
-      { baseId: 'tuna_knight', level: 28, captureChance: 0.22 },
-      { baseId: 'poison_kraken', level: 29, captureChance: 0.2 },
+      { baseId: 'tuna_knight', level: 27, captureChance: 0.22 },
+      { baseId: 'poison_kraken', level: 28, captureChance: 0.2 },
     ],
-    boss: { baseId: 'abyssal_leviathan', level: 32, name: 'BOSS: 冥王レヴィアタン' },
+    boss: { baseId: 'abyssal_leviathan', level: 29, name: 'BOSS: 冥王レヴィアタン' },
     rewards: { coins: 5500, pearls: 450, foodId: 'urchin_paste' },
   },
 
@@ -333,5 +363,65 @@ export const STAGES_DATABASE: Stage[] = [
     ],
     boss: { baseId: 'egg_holy_poseidon', level: 120, name: 'BOSS: 覚醒・聖海神ポセイドン' },
     rewards: { coins: 150000, pearls: 10000, foodId: 'cosmic_jelly' },
+  },
+
+  // ★章: 超極ムズ・★集め弱体化ダンジョン
+  {
+    id: 'stage_star_1',
+    name: '★-1 アビスの門番',
+    area: '【★章】超極ムズ秘境',
+    recommendedLevel: 25,
+    isStarChapter: true,
+    enemies: [
+      { baseId: 'tuna_knight', level: 25, captureChance: 0.1 },
+      { baseId: 'poison_kraken', level: 25, captureChance: 0.1 },
+    ],
+    boss: { baseId: 'squid_ninja', level: 28, name: 'BOSS: アビスニンジャイカ' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'r_or_lower_only', description: '全員R以下のキャラ編成で勝利' },
+      { type: 'under_time', description: '30秒以内に勝利する', targetValue: 30 },
+    ],
+    rewards: { coins: 10000, pearls: 800, foodId: 'golden_caviar' },
+  },
+  {
+    id: 'stage_star_2',
+    name: '★-2 虚無の螺旋',
+    area: '【★章】超極ムズ秘境',
+    recommendedLevel: 30,
+    isStarChapter: true,
+    enemies: [
+      { baseId: 'crimson_salmon_dragon', level: 30, captureChance: 0.08 },
+      { baseId: 'volcanic_crab', level: 30, captureChance: 0.08 },
+    ],
+    boss: { baseId: 'mecha_megalodon', level: 35, name: 'BOSS: メガロドン・ゼロ' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'no_soultimate', description: '必殺技を使わずに勝利する' },
+      { type: 'mono_element', description: '水属性のみの編成で勝利', targetElement: 'water' },
+    ],
+    rewards: { coins: 15000, pearls: 1200, foodId: 'golden_caviar' },
+  },
+  {
+    id: 'stage_star_boss',
+    name: '★-3 終焉の魔海皇（★集めで弱体化！）',
+    area: '【★章】超極ムズ秘境',
+    recommendedLevel: 40,
+    isStarChapter: true,
+    enemies: [
+      { baseId: 'abyssal_leviathan', level: 40, captureChance: 0.05 },
+    ],
+    boss: {
+      baseId: 'ex_ancient_kraken_god',
+      level: 50,
+      name: 'BOSS: 魔海皇オメガクラーケン (極強)',
+      isStarBoss: true,
+    },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'no_faint', description: '1体も倒されずに勝利する' },
+      { type: 'soultimate_count', description: '必殺技を5回以上発動して勝利', targetValue: 5 },
+    ],
+    rewards: { coins: 50000, pearls: 3000, foodId: 'cosmic_jelly' },
   },
 ];

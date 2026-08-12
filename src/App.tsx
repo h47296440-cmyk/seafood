@@ -265,7 +265,11 @@ export default function App() {
   };
 
   // Battle Win Handler
-  const handleBattleWin = (stage: Stage, capturedCreatureBaseId?: string) => {
+  const handleBattleWin = (
+    stage: Stage,
+    capturedCreatureBaseId?: string,
+    newStars?: [boolean, boolean, boolean]
+  ) => {
     updateState((prev) => {
       let nextInventory = [...prev.inventory];
       let nextCodex = [...prev.codexCaptured];
@@ -293,6 +297,29 @@ export default function App() {
         if (!nextCodexFoods.includes(fId)) nextCodexFoods.push(fId);
       }
 
+      // Update cleared stages
+      const nextClearedStages = prev.clearedStages.includes(stage.id)
+        ? prev.clearedStages
+        : [...prev.clearedStages, stage.id];
+
+      // Update Stage Stars (Keep existing stars, add new ones)
+      const existingStars = prev.stageStars?.[stage.id] || [false, false, false];
+      const mergedStars: [boolean, boolean, boolean] = [
+        existingStars[0] || (newStars ? newStars[0] : true),
+        existingStars[1] || (newStars ? newStars[1] : false),
+        existingStars[2] || (newStars ? newStars[2] : false),
+      ];
+
+      const nextStageStars = {
+        ...prev.stageStars,
+        [stage.id]: mergedStars,
+      };
+
+      // Calculate total stars collected
+      const totalStarsCount = Object.values(nextStageStars).reduce((sum, s) => {
+        return sum + (s ? s.filter(Boolean).length : 0);
+      }, 0);
+
       return {
         ...prev,
         coins: nextCoins,
@@ -302,12 +329,56 @@ export default function App() {
         foods: nextFoods,
         unlockedFoodIds: nextUnlockedFoods,
         codexFoods: nextCodexFoods,
+        clearedStages: nextClearedStages,
+        stageStars: nextStageStars,
       };
     });
 
     triggerQuestProgress('q_battle_win');
     triggerQuestProgress('q_beginner_win');
     triggerQuestProgress('q_battle_win_5');
+
+    if (stage.id === 'stage_1_3') {
+      triggerQuestProgress('q_beginner_area1');
+    }
+
+    // Trigger star quest count
+    updateState((prev) => {
+      const totalStars = Object.values(prev.stageStars || {}).reduce((sum, s) => {
+        return sum + (s ? s.filter(Boolean).length : 0);
+      }, 0);
+
+      return {
+        ...prev,
+        quests: prev.quests.map((q) => {
+          if (q.id === 'q_beginner_stars') {
+            return {
+              ...q,
+              currentCount: Math.min(q.targetCount, totalStars),
+            };
+          }
+          return q;
+        }),
+      };
+    });
+  };
+
+  // Colosseum Finish Handler
+  const handleFinishColosseum = (wavesCleared: number) => {
+    updateState((prev) => {
+      const newMax = Math.max(prev.maxColosseumWave || 0, wavesCleared);
+      const earnedCoins = wavesCleared * 3000;
+      const earnedPearls = wavesCleared * 100;
+
+      return {
+        ...prev,
+        maxColosseumWave: newMax,
+        coins: prev.coins + earnedCoins,
+        pearls: prev.pearls + earnedPearls,
+      };
+    });
+
+    triggerQuestProgress('q_beginner_colosseum', wavesCleared);
   };
 
   // Consume food item in battle treat throw
@@ -802,6 +873,7 @@ export default function App() {
             onBattleWin={handleBattleWin}
             onBattleLose={() => {}}
             onConsumeFood={handleConsumeFood}
+            onFinishColosseum={handleFinishColosseum}
           />
         )}
 

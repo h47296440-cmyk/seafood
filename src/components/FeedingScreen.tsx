@@ -87,7 +87,7 @@ export const FeedingScreen: React.FC<Props> = ({ playerState, onFeedCreature, on
       return;
     }
 
-    soundManager.playFanfare();
+    soundManager.playVictory();
     confetti({ particleCount: 120, spread: 100, origin: { y: 0.5 } });
 
     onEvolveCreature(creature.instanceId, evo.targetBaseId);

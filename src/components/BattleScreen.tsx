@@ -1,18 +1,36 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { PlayerState, PlayerCreature, Stage, ElementType } from '../types';
+import { PlayerState, PlayerCreature, Stage, ElementType, StarConditionType } from '../types';
 import { STAGES_DATABASE } from '../data/stages';
 import { CREATURE_DATABASE } from '../data/creatures';
 import { FOOD_DATABASE } from '../data/foods';
 import { CreatureAvatar } from './CreatureAvatar';
 import { soundManager } from '../utils/audio';
 import confetti from 'canvas-confetti';
-import { RotateCw, Swords, Shield, Heart, Zap, Sparkles, Cookie, Crosshair, Award } from 'lucide-react';
+import {
+  RotateCw,
+  Swords,
+  Shield,
+  Heart,
+  Zap,
+  Sparkles,
+  Cookie,
+  Crosshair,
+  Award,
+  Star,
+  Lock,
+  Trophy,
+  Flame,
+  CheckCircle2,
+  XCircle,
+} from 'lucide-react';
 
 interface Props {
   playerState: PlayerState;
-  onBattleWin: (stage: Stage, capturedCreatureBaseId?: string) => void;
+  onBattleWin: (stage: Stage, capturedCreatureBaseId?: string, newStars?: [boolean, boolean, boolean]) => void;
   onBattleLose: () => void;
   onConsumeFood: (foodId: string) => void;
+  onFinishColosseum?: (wavesCleared: number) => void;
+  initialMode?: 'story' | 'star' | 'colosseum';
 }
 
 interface BattleCreatureState extends PlayerCreature {
@@ -27,11 +45,16 @@ export const BattleScreen: React.FC<Props> = ({
   onBattleWin,
   onBattleLose,
   onConsumeFood,
+  onFinishColosseum,
+  initialMode = 'story',
 }) => {
+  const [activeTabMode, setActiveTabMode] = useState<'story' | 'star' | 'colosseum'>(initialMode);
+
   const [selectedStage, setSelectedStage] = useState<Stage>(
     STAGES_DATABASE.find((s) => s.id === playerState.currentStageId) || STAGES_DATABASE[0]
   );
   const [isInBattle, setIsInBattle] = useState(false);
+  const [isColosseumBattle, setIsColosseumBattle] = useState(false);
 
   // Wheel state: 6 slots array of team member instanceIds
   const [wheelSlots, setWheelSlots] = useState<(string | null)[]>([...playerState.team]);
@@ -41,6 +64,15 @@ export const BattleScreen: React.FC<Props> = ({
   const [teamState, setTeamState] = useState<Record<string, BattleCreatureState>>({});
   const [enemies, setEnemies] = useState<BattleCreatureState[]>([]);
   const [targetEnemyIndex, setTargetEnemyIndex] = useState<number>(0);
+
+  // Colosseum Wave Counter
+  const [colosseumWave, setColosseumWave] = useState(1);
+  const [colosseumKills, setColosseumKills] = useState(0);
+
+  // Battle metrics for Star Missions
+  const battleStartTimeRef = useRef<number>(0);
+  const soultimateCountRef = useRef<number>(0);
+  const faintedCountRef = useRef<number>(0);
 
   // Battle log & effects
   const [battleLogs, setBattleLogs] = useState<string[]>([]);
@@ -59,8 +91,9 @@ export const BattleScreen: React.FC<Props> = ({
 
   // Feeding treats during battle modal
   const [showFeedModal, setShowFeedModal] = useState(false);
-  const [battleResult, setBattleResult] = useState<'win' | 'lose' | null>(null);
+  const [battleResult, setBattleResult] = useState<'win' | 'lose' | 'colosseum_end' | null>(null);
   const [capturedFish, setCapturedFish] = useState<string | null>(null);
+  const [achievedStars, setAchievedStars] = useState<[boolean, boolean, boolean]>([false, false, false]);
 
   // Character-Specific Soultimate Visual Effect Overlay
   const [activeSkillEffect, setActiveSkillEffect] = useState<{
@@ -71,9 +104,23 @@ export const BattleScreen: React.FC<Props> = ({
 
   const battleIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Calculate total stars collected across all stages
+  const totalStarsCount: number = Object.values(playerState.stageStars || {}).reduce<number>((sum, stars) => {
+    const list = Array.isArray(stars) ? stars : [];
+    return sum + list.filter(Boolean).length;
+  }, 0);
+
+  // Get total stars collected in Star Chapter stages specifically
+  const starChapterStarsCount: number = STAGES_DATABASE.filter((s) => s.isStarChapter).reduce<number>((sum, s) => {
+    const stars = playerState.stageStars?.[s.id] || [false, false, false];
+    return sum + (Array.isArray(stars) ? stars.filter(Boolean).length : 0);
+  }, 0);
+
+  // Star Boss Debuff Percentage (10% per Star Chapter star)
+  const bossDebuffPercent = Math.min(80, starChapterStarsCount * 10);
+
   // Get current front 3 team instance IDs
   const getFrontThreeInstanceIds = () => {
-    // 0, 1, 2 are front line based on current rotation offset
     const active: (string | null)[] = [];
     for (let i = 0; i < 3; i++) {
       const actualIdx = (i + wheelRotationOffset) % 6;
@@ -97,10 +144,14 @@ export const BattleScreen: React.FC<Props> = ({
     }, 1000);
   };
 
-  // Start Battle Function
-  const handleStartBattle = (stage: Stage) => {
+  // Start Normal Stage or Star Chapter Battle
+  const handleStartStageBattle = (stage: Stage) => {
     soundManager.playClick();
     setSelectedStage(stage);
+    setIsColosseumBattle(false);
+    battleStartTimeRef.current = Date.now();
+    soultimateCountRef.current = 0;
+    faintedCountRef.current = 0;
 
     // Initialize team state
     const tState: Record<string, BattleCreatureState> = {};
@@ -117,7 +168,7 @@ export const BattleScreen: React.FC<Props> = ({
     });
     setTeamState(tState);
 
-    // Spawn enemies from Stage
+    // Spawn enemies
     const spawnedEnemies: BattleCreatureState[] = stage.enemies.map((eSpec, idx) => {
       const base = CREATURE_DATABASE[eSpec.baseId];
       const stats = {
@@ -136,7 +187,7 @@ export const BattleScreen: React.FC<Props> = ({
         maxHp: stats.hp,
         stats,
         soulGauge: 0,
-        friendship: 10, // Base capture friendship
+        friendship: 10,
         acquiredAt: Date.now(),
         attackTimer: Math.random() * 40,
       };
@@ -144,9 +195,19 @@ export const BattleScreen: React.FC<Props> = ({
 
     if (stage.boss) {
       const bossBase = CREATURE_DATABASE[stage.boss.baseId];
+      let bossHp = Math.floor(bossBase.baseHp * 2.5 * (1 + (stage.boss.level - 1) * 0.15));
+      let bossAtk = Math.floor(bossBase.baseAtk * 1.3 * (1 + (stage.boss.level - 1) * 0.15));
+
+      // Apply Star Chapter Boss Debuff if applicable
+      if (stage.boss.isStarBoss && bossDebuffPercent > 0) {
+        const mult = (100 - bossDebuffPercent) / 100;
+        bossHp = Math.max(1000, Math.floor(bossHp * mult));
+        bossAtk = Math.max(100, Math.floor(bossAtk * mult));
+      }
+
       const bossStats = {
-        hp: Math.floor(bossBase.baseHp * 2.5 * (1 + (stage.boss.level - 1) * 0.15)),
-        atk: Math.floor(bossBase.baseAtk * 1.3 * (1 + (stage.boss.level - 1) * 0.15)),
+        hp: bossHp,
+        atk: bossAtk,
         def: Math.floor(bossBase.baseDef * 1.3 * (1 + (stage.boss.level - 1) * 0.15)),
         spd: Math.floor(bossBase.baseSpd * (1 + (stage.boss.level - 1) * 0.15)),
       };
@@ -174,6 +235,68 @@ export const BattleScreen: React.FC<Props> = ({
     setIsInBattle(true);
   };
 
+  // Start Endless Colosseum Battle
+  const handleStartColosseumBattle = () => {
+    soundManager.playClick();
+    setIsColosseumBattle(true);
+    setColosseumWave(1);
+    setColosseumKills(0);
+    battleStartTimeRef.current = Date.now();
+
+    // Initialize team state
+    const tState: Record<string, BattleCreatureState> = {};
+    playerState.inventory.forEach((c) => {
+      if (playerState.team.includes(c.instanceId)) {
+        tState[c.instanceId] = {
+          ...c,
+          currentHp: c.stats.hp,
+          maxHp: c.stats.hp,
+          attackTimer: Math.random() * 30,
+          soulGauge: 0,
+        };
+      }
+    });
+    setTeamState(tState);
+
+    // Spawn first Colosseum enemy
+    spawnColosseumEnemy(1);
+
+    setTargetEnemyIndex(0);
+    setBattleLogs([`🔥 エンドレスコロシアム WAVE 1 開幕！`]);
+    setBattleResult(null);
+    setIsInBattle(true);
+  };
+
+  // Helper to spawn a single Colosseum enemy for the given wave
+  const spawnColosseumEnemy = (waveNum: number) => {
+    const allBaseKeys = Object.keys(CREATURE_DATABASE);
+    const randomKey = allBaseKeys[Math.floor(Math.random() * allBaseKeys.length)];
+    const base = CREATURE_DATABASE[randomKey];
+
+    const level = Math.min(100, 3 + waveNum * 2);
+    const hp = Math.floor(base.baseHp * (1 + waveNum * 0.35));
+    const atk = Math.floor(base.baseAtk * (1 + waveNum * 0.25));
+    const def = Math.floor(base.baseDef * (1 + waveNum * 0.2));
+    const spd = Math.floor(base.baseSpd * (1 + waveNum * 0.15));
+
+    const enemy: BattleCreatureState = {
+      instanceId: `colosseum_enemy_${waveNum}_${Date.now()}`,
+      baseId: randomKey,
+      level,
+      exp: 0,
+      maxExp: 100,
+      currentHp: hp,
+      maxHp: hp,
+      stats: { hp, atk, def, spd },
+      soulGauge: 0,
+      friendship: 0,
+      acquiredAt: Date.now(),
+      attackTimer: 0,
+    };
+
+    setEnemies([enemy]);
+  };
+
   // Rotate Wheel Left / Right
   const handleRotateWheel = (dir: 'left' | 'right') => {
     soundManager.playWheelRotate();
@@ -189,23 +312,25 @@ export const BattleScreen: React.FC<Props> = ({
     if (!isInBattle || battleResult !== null) return;
 
     battleIntervalRef.current = setInterval(() => {
+      // 1. Team Action Timer Charge & Backline HP Rest
       setTeamState((prevTeam) => {
         const nextTeam = { ...prevTeam };
         const activeFrontIds = getFrontThreeInstanceIds().filter(Boolean) as string[];
 
-        // 1. Front line attack timer charge & Rest line HP recovery
         Object.keys(nextTeam).forEach((instId) => {
           const creature = nextTeam[instId];
           if (creature.currentHp <= 0) return;
 
           const isFront = activeFrontIds.includes(instId);
           if (isFront) {
-            // Front creature charges attack
             creature.attackTimer += creature.stats.spd * 0.35;
           } else {
-            // Back creature rests and slowly heals HP
+            // Heal backline
             if (creature.currentHp < creature.maxHp) {
-              creature.currentHp = Math.min(creature.maxHp, creature.currentHp + Math.floor(creature.maxHp * 0.02));
+              creature.currentHp = Math.min(
+                creature.maxHp,
+                creature.currentHp + Math.floor(creature.maxHp * 0.02)
+              );
             }
           }
         });
@@ -213,7 +338,7 @@ export const BattleScreen: React.FC<Props> = ({
         return nextTeam;
       });
 
-      // Enemy timers charge
+      // 2. Enemy Timers Charge
       setEnemies((prevEnemies) => {
         return prevEnemies.map((enemy) => {
           if (enemy.currentHp <= 0) return enemy;
@@ -224,20 +349,20 @@ export const BattleScreen: React.FC<Props> = ({
         });
       });
 
-      // Process attacks
-      // Player Front Attacks
+      // 3. Player Front Attacks
       setTeamState((currentTeam) => {
         const activeFrontIds = getFrontThreeInstanceIds().filter(Boolean) as string[];
         activeFrontIds.forEach((instId) => {
           const creature = currentTeam[instId];
           if (creature && creature.currentHp > 0 && creature.attackTimer >= 100) {
             creature.attackTimer = 0;
-            // Attack target enemy
+
             setEnemies((currEnemies) => {
               if (currEnemies.length === 0) return currEnemies;
-              const validIndex = currEnemies[targetEnemyIndex]?.currentHp > 0
-                ? targetEnemyIndex
-                : currEnemies.findIndex((e) => e.currentHp > 0);
+              const validIndex =
+                currEnemies[targetEnemyIndex]?.currentHp > 0
+                  ? targetEnemyIndex
+                  : currEnemies.findIndex((e) => e.currentHp > 0);
 
               if (validIndex === -1) return currEnemies;
 
@@ -245,7 +370,6 @@ export const BattleScreen: React.FC<Props> = ({
               const base = CREATURE_DATABASE[creature.baseId];
               const tBase = CREATURE_DATABASE[target.baseId];
 
-              // Giant Killing multiplier for low rarity creatures!
               let giantKillingMult = 1.0;
               let giantKillingText = '';
               if (base?.rarity === 'C') {
@@ -256,10 +380,12 @@ export const BattleScreen: React.FC<Props> = ({
                 giantKillingText = ' ✨【ジャイアントキリング!】';
               }
 
-              const dmg = Math.max(5, Math.floor(creature.stats.atk * giantKillingMult * (100 / (100 + target.stats.def))));
+              const dmg = Math.max(
+                5,
+                Math.floor(creature.stats.atk * giantKillingMult * (100 / (100 + target.stats.def)))
+              );
               soundManager.playAttackHit();
 
-              // Fill Soul Gauge faster for low rarities
               const soulGain = base?.rarity === 'C' ? 35 : base?.rarity === 'R' ? 25 : 20;
               creature.soulGauge = Math.min(100, creature.soulGauge + soulGain);
 
@@ -269,6 +395,23 @@ export const BattleScreen: React.FC<Props> = ({
 
               const nextEnemies = [...currEnemies];
               nextEnemies[validIndex] = { ...target, currentHp: updatedHp };
+
+              // Check if enemy defeated
+              if (updatedHp <= 0) {
+                if (isColosseumBattle) {
+                  // Colosseum wave transition!
+                  soundManager.playFanfare();
+                  confetti({ particleCount: 30, spread: 50 });
+                  setColosseumKills((k) => k + 1);
+                  setColosseumWave((w) => {
+                    const nextW = w + 1;
+                    logMessage(`🎉 WAVE ${w} クリア！ 新しい強敵が連続参戦！ (通算 ${colosseumKills + 1}体撃破)`);
+                    setTimeout(() => spawnColosseumEnemy(nextW), 300);
+                    return nextW;
+                  });
+                }
+              }
+
               return nextEnemies;
             });
           }
@@ -276,13 +419,12 @@ export const BattleScreen: React.FC<Props> = ({
         return { ...currentTeam };
       });
 
-      // Enemy Attacks
+      // 4. Enemy Attacks
       setEnemies((currEnemies) => {
         currEnemies.forEach((enemy) => {
           if (enemy.currentHp > 0 && enemy.attackTimer >= 100) {
             enemy.attackTimer = 0;
 
-            // Pick random alive front creature
             setTeamState((currTeam) => {
               const activeFrontIds = getFrontThreeInstanceIds().filter(
                 (id) => id && currTeam[id] && currTeam[id].currentHp > 0
@@ -295,7 +437,11 @@ export const BattleScreen: React.FC<Props> = ({
               const dmg = Math.max(5, Math.floor(enemy.stats.atk * (100 / (100 + target.stats.def))));
 
               target.currentHp = Math.max(0, target.currentHp - dmg);
-              target.soulGauge = Math.min(100, target.soulGauge + 10); // Take damage charges gauge
+              target.soulGauge = Math.min(100, target.soulGauge + 10);
+
+              if (target.currentHp <= 0) {
+                faintedCountRef.current += 1;
+              }
 
               const eBase = CREATURE_DATABASE[enemy.baseId];
               const tBase = CREATURE_DATABASE[target.baseId];
@@ -308,7 +454,7 @@ export const BattleScreen: React.FC<Props> = ({
         return currEnemies;
       });
 
-      // Check Front-line status for Auto-Rotation
+      // 5. Check Team Status for Auto-Rotation / Total Wipeout
       setTeamState((currTeam) => {
         const activeFrontIds = getFrontThreeInstanceIds();
         const frontLiving = activeFrontIds.filter(
@@ -317,42 +463,46 @@ export const BattleScreen: React.FC<Props> = ({
         const totalLiving = Object.values(currTeam).filter((c) => (c as BattleCreatureState).currentHp > 0).length;
 
         if (frontLiving.length === 0 && totalLiving > 0) {
-          // Auto-rotate wheel forward to bring next living member to front!
           setWheelRotationOffset((prev) => (prev + 1) % 6);
           soundManager.playWheelRotate();
-          logMessage('🔄 前衛3体が全滅！控えメンバーが自動で前衛へ回りました！');
+          logMessage('🔄 前衛3体が全滅！控えメンバーが自動で前衛へ交代！');
         }
 
         if (totalLiving === 0 && battleResult === null) {
-          handleTriggerBattleLose();
+          if (isColosseumBattle) {
+            handleTriggerColosseumEnd();
+          } else {
+            handleTriggerBattleLose();
+          }
         }
         return currTeam;
       });
 
-      // Check Battle Win/Loss
-      setEnemies((currEnemies) => {
-        const allEnemiesDefeated = currEnemies.every((e) => e.currentHp <= 0);
-        if (allEnemiesDefeated && currEnemies.length > 0 && battleResult === null) {
-          handleTriggerBattleWin(currEnemies);
-        }
-        return currEnemies;
-      });
-
+      // 6. Check Battle Win (Non-colosseum mode)
+      if (!isColosseumBattle) {
+        setEnemies((currEnemies) => {
+          const allEnemiesDefeated = currEnemies.every((e) => e.currentHp <= 0);
+          if (allEnemiesDefeated && currEnemies.length > 0 && battleResult === null) {
+            handleTriggerBattleWin(currEnemies);
+          }
+          return currEnemies;
+        });
+      }
     }, 250);
 
     return () => {
       if (battleIntervalRef.current) clearInterval(battleIntervalRef.current);
     };
-  }, [isInBattle, wheelRotationOffset, targetEnemyIndex, battleResult]);
+  }, [isInBattle, wheelRotationOffset, targetEnemyIndex, battleResult, isColosseumBattle, colosseumKills]);
 
-  // Handle Win
+  // Handle Stage Win
   const handleTriggerBattleWin = (finalEnemies: BattleCreatureState[]) => {
     setIsInBattle(false);
     setBattleResult('win');
     soundManager.playVictory();
     confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
 
-    // Check Capture Chance based on Friendship
+    // Capture check
     let capturedId: string | undefined = undefined;
     const highestFriendshipEnemy = [...finalEnemies].sort((a, b) => b.friendship - a.friendship)[0];
     if (highestFriendshipEnemy) {
@@ -365,17 +515,95 @@ export const BattleScreen: React.FC<Props> = ({
       }
     }
 
-    onBattleWin(selectedStage, capturedId);
+    // Evaluate Star Missions
+    const elapsedSecs = Math.floor((Date.now() - battleStartTimeRef.current) / 1000);
+    const teamMembers = playerState.team
+      .map((id) => playerState.inventory.find((c) => c.instanceId === id))
+      .filter((c): c is PlayerCreature => c !== undefined);
+
+    const stars = evaluateStarMissions(
+      selectedStage,
+      elapsedSecs,
+      teamMembers,
+      soultimateCountRef.current,
+      faintedCountRef.current > 0
+    );
+    setAchievedStars(stars);
+
+    onBattleWin(selectedStage, capturedId, stars);
   };
 
-  // Handle Lose
+  // Evaluate Star Missions Helper
+  const evaluateStarMissions = (
+    stage: Stage,
+    elapsedSeconds: number,
+    teamMembers: PlayerCreature[],
+    soultimateCount: number,
+    anyFainted: boolean
+  ): [boolean, boolean, boolean] => {
+    if (!stage.starMissions || stage.starMissions.length < 1) {
+      return [true, false, false];
+    }
+
+    const res: [boolean, boolean, boolean] = [false, false, false];
+
+    stage.starMissions.forEach((m, idx) => {
+      if (idx >= 3) return;
+      let met = false;
+      switch (m.type) {
+        case 'clear':
+          met = true;
+          break;
+        case 'under_time':
+          met = elapsedSeconds <= (m.targetValue || 30);
+          break;
+        case 'r_or_lower_only':
+          met = teamMembers.every((c) => {
+            const base = CREATURE_DATABASE[c.baseId];
+            return base && (base.rarity === 'C' || base.rarity === 'R');
+          });
+          break;
+        case 'no_soultimate':
+          met = soultimateCount === 0;
+          break;
+        case 'soultimate_count':
+          met = soultimateCount >= (m.targetValue || 1);
+          break;
+        case 'mono_element':
+          met = teamMembers.every((c) => {
+            const base = CREATURE_DATABASE[c.baseId];
+            return base && base.element === m.targetElement;
+          });
+          break;
+        case 'no_faint':
+          met = !anyFainted;
+          break;
+      }
+      res[idx] = met;
+    });
+
+    return res;
+  };
+
+  // Handle Stage Lose
   const handleTriggerBattleLose = () => {
     setIsInBattle(false);
     setBattleResult('lose');
     onBattleLose();
   };
 
-  // Throw Food Treat to Enemy during Battle
+  // Handle Colosseum End
+  const handleTriggerColosseumEnd = () => {
+    setIsInBattle(false);
+    setBattleResult('colosseum_end');
+    soundManager.playFanfare();
+    confetti({ particleCount: 100, spread: 70 });
+    if (onFinishColosseum) {
+      onFinishColosseum(colosseumKills);
+    }
+  };
+
+  // Throw Food Treat
   const handleThrowTreatToEnemy = (foodId: string) => {
     if (playerState.foods[foodId] <= 0) return;
     const foodSpec = FOOD_DATABASE[foodId];
@@ -421,27 +649,25 @@ export const BattleScreen: React.FC<Props> = ({
     });
   };
 
-  // Execute Mini-Game Interaction
+  // Mini-Game Step
   const handleMiniGameStep = () => {
     soundManager.playClick();
     if (!activeMiniGame) return;
 
     const nextProgress = activeMiniGame.progress + 1;
     if (nextProgress >= activeMiniGame.maxProgress) {
-      // Mini-game completed successfully! Execute Soultimate Move!
       soundManager.playSoultimateRelease();
       const instanceId = activeMiniGame.creatureInstanceId;
       setActiveMiniGame(null);
+      soultimateCountRef.current += 1;
 
-      // Execute attack / heal with 200% power
       setTeamState((currTeam) => {
         const c = currTeam[instanceId];
         if (!c) return currTeam;
-        c.soulGauge = 0; // Reset soul gauge
+        c.soulGauge = 0;
 
         const base = CREATURE_DATABASE[c.baseId];
 
-        // Trigger Character-Specific Visual Effect Overlay
         setActiveSkillEffect({
           element: base.element,
           creatureName: base.name,
@@ -452,21 +678,22 @@ export const BattleScreen: React.FC<Props> = ({
         }, 2200);
 
         if (base.skillType === 'heal') {
-          // Heal all allies
           let healMult = 2;
           if (base.rarity === 'C') healMult = 5;
           else if (base.rarity === 'R') healMult = 3.5;
 
           Object.keys(currTeam).forEach((id) => {
-            currTeam[id].currentHp = Math.min(currTeam[id].maxHp, currTeam[id].currentHp + c.stats.atk * healMult);
+            currTeam[id].currentHp = Math.min(
+              currTeam[id].maxHp,
+              currTeam[id].currentHp + c.stats.atk * healMult
+            );
           });
           logMessage(`✨ 必殺技発動！ 【${base.skillName}】 味方全体のHPが大回復！`);
           addFloatingText('全快!', '#34d399');
         } else {
-          // Attack enemies with Giant Killing multiplier for C/R rarities
           let skillMult = 2.5;
-          if (base.rarity === 'C') skillMult = 6.0; // Huge 6x damage for C rarity Soultimate!
-          else if (base.rarity === 'R') skillMult = 4.0; // 4x damage for R rarity Soultimate!
+          if (base.rarity === 'C') skillMult = 6.0;
+          else if (base.rarity === 'R') skillMult = 4.0;
 
           setEnemies((prevEnemies) => {
             const nextEnemies = prevEnemies.map((e) => {
@@ -477,7 +704,7 @@ export const BattleScreen: React.FC<Props> = ({
             });
             return nextEnemies;
           });
-          logMessage(`⚡ 必殺技発動！ 【${base.skillName}】 (${base.rarity}レア下剋上パワー!) 敵全体に超絶爆発ダメージ！！`);
+          logMessage(`⚡ 必殺技発動！ 【${base.skillName}】 敵全体に超絶爆発ダメージ！！`);
         }
 
         return { ...currTeam };
@@ -488,67 +715,245 @@ export const BattleScreen: React.FC<Props> = ({
   };
 
   return (
-    <div className="pb-24 pt-3 px-3 max-w-md mx-auto space-y-4">
-      {/* Stage Selection View if not in active battle */}
+    <div className="pb-24 pt-3 px-3 max-w-md mx-auto space-y-3.5">
+      {/* Mode Navigation Tabs (When not in active battle) */}
       {!isInBattle && battleResult === null && (
         <div className="space-y-3">
-          <div className="bg-slate-900 text-white p-4 rounded-3xl border border-slate-800 shadow-md">
-            <h2 className="text-lg font-black text-sky-400 flex items-center gap-2">
-              <Swords className="w-5 h-5 text-sky-400" />
-              海洋クエスト & レイドボス出撃
-            </h2>
-            <p className="text-xs text-slate-300 mt-1">
-              妖怪ウォッチ風ホイール陣形（前衛3体・後衛3体）で大暴れしよう！
-            </p>
+          {/* Level Cap Indicator Header */}
+          <div className="bg-slate-900 border border-amber-500/50 rounded-2xl p-2.5 flex items-center justify-between text-xs text-amber-200">
+            <span className="font-extrabold flex items-center gap-1.5">
+              <Trophy className="w-4 h-4 text-amber-400" />
+              現在の最大レベル上限: <span className="text-amber-400 font-black text-sm">Lv.{playerState.maxLevelCap || 10}</span>
+            </span>
+            <span className="text-[10px] text-slate-400">各章クリアで上限開放</span>
           </div>
 
-          <div className="space-y-2.5">
-            {STAGES_DATABASE.map((stage) => {
-              const isRaid = stage.id === 'stage_raid';
-              return (
-                <div
-                  key={stage.id}
-                  className={`p-3.5 rounded-3xl border transition-all ${
-                    isRaid
-                      ? 'bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 border-purple-500/50 text-white shadow-lg'
-                      : 'bg-white border-slate-200 shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          isRaid ? 'bg-purple-500 text-white' : 'bg-sky-100 text-sky-800'
-                        }`}
+          {/* Mode Tabs */}
+          <div className="grid grid-cols-3 gap-1 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 text-xs font-black">
+            <button
+              onClick={() => setActiveTabMode('story')}
+              className={`py-2 rounded-xl transition-all flex items-center justify-center gap-1 ${
+                activeTabMode === 'story'
+                  ? 'bg-sky-600 text-white shadow-md'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              🌊 クエスト
+            </button>
+            <button
+              onClick={() => setActiveTabMode('star')}
+              className={`py-2 rounded-xl transition-all flex items-center justify-center gap-1 ${
+                activeTabMode === 'star'
+                  ? 'bg-amber-600 text-white shadow-md'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              ⭐ ★章 (裏)
+            </button>
+            <button
+              onClick={() => setActiveTabMode('colosseum')}
+              className={`py-2 rounded-xl transition-all flex items-center justify-center gap-1 ${
+                activeTabMode === 'colosseum'
+                  ? 'bg-gradient-to-r from-red-600 to-amber-600 text-white shadow-md'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              🔥 コロシアム
+            </button>
+          </div>
+
+          {/* STORY STAGES TAB */}
+          {activeTabMode === 'story' && (
+            <div className="space-y-2.5">
+              <div className="bg-slate-900 text-white p-3.5 rounded-2xl border border-slate-800 flex items-center justify-between">
+                <div>
+                  <h2 className="text-sm font-black text-sky-400 flex items-center gap-1.5">
+                    <Swords className="w-4 h-4" /> 海洋ノーマルステージ
+                  </h2>
+                  <p className="text-[11px] text-slate-400 mt-0.5">
+                    ★(星)ミッションをクリアして報酬と★章挑戦権をゲット！
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="text-xs font-black text-amber-300 flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-amber-400 text-amber-400" /> {totalStarsCount}
+                  </span>
+                </div>
+              </div>
+
+              {STAGES_DATABASE.filter((s) => !s.isStarChapter).map((stage) => {
+                const isRaid = stage.id.includes('raid');
+                const stars = playerState.stageStars?.[stage.id] || [false, false, false];
+
+                return (
+                  <div
+                    key={stage.id}
+                    className={`p-3.5 rounded-3xl border transition-all ${
+                      isRaid
+                        ? 'bg-gradient-to-r from-purple-950 via-slate-900 to-slate-900 border-purple-500/50 text-white'
+                        : 'bg-slate-900 border-slate-800 text-white'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-800">
+                          {stage.area}
+                        </span>
+                        <h3 className="text-sm font-black mt-1 text-sky-200">{stage.name}</h3>
+                        <p className="text-[11px] text-slate-400">推奨Lv.{stage.recommendedLevel}</p>
+                      </div>
+
+                      <button
+                        onClick={() => handleStartStageBattle(stage)}
+                        className="py-2 px-3.5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black text-xs shadow-md transition-all flex items-center gap-1"
                       >
-                        {stage.area}
-                      </span>
-                      <h3 className={`text-base font-black mt-1 ${isRaid ? 'text-amber-300' : 'text-slate-800'}`}>
-                        {stage.name}
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">推奨Lv.{stage.recommendedLevel}</p>
+                        <Swords className="w-4 h-4" /> 出撃
+                      </button>
                     </div>
 
-                    <button
-                      onClick={() => handleStartBattle(stage)}
-                      className="py-2 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-extrabold text-xs shadow-md transition-all flex items-center gap-1"
-                    >
-                      <Swords className="w-4 h-4" /> 出撃
-                    </button>
-                  </div>
-
-                  {/* Stage Rewards */}
-                  <div className="flex items-center gap-3 mt-2.5 pt-2 border-t border-slate-100 text-xs text-slate-600 font-bold">
-                    <span>報酬: 💰{stage.rewards.coins}</span>
-                    <span>🔮{stage.rewards.pearls}</span>
-                    {stage.rewards.foodId && (
-                      <span>エサ: {FOOD_DATABASE[stage.rewards.foodId]?.iconSymbol}</span>
+                    {/* Star Missions Progress */}
+                    {stage.starMissions && (
+                      <div className="mt-2.5 pt-2 border-t border-slate-800/80 space-y-1">
+                        <div className="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                          <Star className="w-3 h-3 fill-amber-400" /> ステージ★ミッション:
+                        </div>
+                        <div className="grid grid-cols-1 gap-1 text-[11px]">
+                          {stage.starMissions.map((m, idx) => {
+                            const isAchieved = stars[idx];
+                            return (
+                              <div
+                                key={idx}
+                                className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg ${
+                                  isAchieved ? 'text-amber-300 bg-amber-950/40 font-bold' : 'text-slate-400'
+                                }`}
+                              >
+                                {isAchieved ? (
+                                  <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" />
+                                ) : (
+                                  <Star className="w-3 h-3 text-slate-600 shrink-0" />
+                                )}
+                                <span className="truncate">{m.description}</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
                     )}
                   </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* STAR CHAPTER TAB */}
+          {activeTabMode === 'star' && (
+            <div className="space-y-2.5">
+              <div className="bg-gradient-to-r from-purple-950 via-indigo-950 to-slate-900 p-4 rounded-3xl border border-purple-500/60 text-white space-y-2">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-black text-amber-300 flex items-center gap-1.5">
+                    <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
+                    【★章】超極ムズ秘境
+                  </h2>
+                  <span className="text-xs font-black bg-purple-900/80 px-2.5 py-1 rounded-xl text-purple-200 border border-purple-500/40">
+                    要 ★12個 ({totalStarsCount}/12)
+                  </span>
                 </div>
-              );
-            })}
-          </div>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  ★を集めて挑む超難関ダンジョン！ 最終ボス「魔海皇オメガクラーケン」は最初は超絶強大ですが、<span className="text-amber-300 font-bold">★章で★を集めるほどステータスが弱体化(-10%/個)</span>します！
+                </p>
+                <div className="p-2 bg-amber-950/60 border border-amber-500/40 rounded-xl text-xs font-bold text-amber-300 flex items-center justify-between">
+                  <span>ボス弱体化デバフ効果:</span>
+                  <span className="text-sm font-black text-amber-400">-{bossDebuffPercent}% 弱体化中！</span>
+                </div>
+              </div>
+
+              {totalStarsCount < 12 ? (
+                <div className="p-6 bg-slate-900 border border-slate-800 rounded-3xl text-center space-y-2 text-slate-400">
+                  <Lock className="w-8 h-8 text-slate-600 mx-auto" />
+                  <p className="text-sm font-bold text-slate-300">★章はロックされています</p>
+                  <p className="text-xs">
+                    ノーマルステージのミッション★をあと <span className="text-amber-400 font-bold">{12 - totalStarsCount}個</span> 集めると解放されます！
+                  </p>
+                </div>
+              ) : (
+                STAGES_DATABASE.filter((s) => s.isStarChapter).map((stage) => {
+                  const stars = playerState.stageStars?.[stage.id] || [false, false, false];
+
+                  return (
+                    <div
+                      key={stage.id}
+                      className="p-3.5 rounded-3xl bg-slate-900 border-2 border-purple-500/40 text-white space-y-2 shadow-lg"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800">
+                            {stage.area}
+                          </span>
+                          <h3 className="text-sm font-black mt-1 text-amber-300">{stage.name}</h3>
+                          <p className="text-[11px] text-slate-400">推奨Lv.{stage.recommendedLevel}</p>
+                        </div>
+
+                        <button
+                          onClick={() => handleStartStageBattle(stage)}
+                          className="py-2 px-3.5 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-95 text-white font-black text-xs shadow-md transition-all flex items-center gap-1"
+                        >
+                          <Swords className="w-4 h-4" /> 挑戦
+                        </button>
+                      </div>
+
+                      {stage.starMissions && (
+                        <div className="pt-2 border-t border-slate-800 text-[11px] space-y-1">
+                          {stage.starMissions.map((m, idx) => (
+                            <div
+                              key={idx}
+                              className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg ${
+                                stars[idx] ? 'text-amber-300 bg-amber-950/40 font-bold' : 'text-slate-400'
+                              }`}
+                            >
+                              {stars[idx] ? (
+                                <Star className="w-3 h-3 fill-amber-400 text-amber-400 shrink-0" />
+                              ) : (
+                                <Star className="w-3 h-3 text-slate-600 shrink-0" />
+                              )}
+                              <span className="truncate">{m.description}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {/* ENDLESS COLOSSEUM TAB */}
+          {activeTabMode === 'colosseum' && (
+            <div className="space-y-3">
+              <div className="bg-gradient-to-r from-red-950 via-slate-900 to-amber-950 p-4 rounded-3xl border border-red-500/60 text-white space-y-3 shadow-xl">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-base font-black text-amber-300 flex items-center gap-1.5">
+                    <Flame className="w-5 h-5 text-red-500" />
+                    エンドレスコロシアム (WAVE生還戦)
+                  </h2>
+                  <span className="text-xs font-black bg-red-950 px-2.5 py-1 rounded-xl text-amber-300 border border-red-500/40">
+                    最高: {playerState.maxColosseumWave || 0} WAVE
+                  </span>
+                </div>
+
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  敵を倒すと<span className="text-amber-300 font-bold">即座に次の敵が代わりに補充参戦！</span> 自チームが全滅するまでに何体倒せるかを競う無限サバイバルバトル！
+                </p>
+
+                <button
+                  onClick={handleStartColosseumBattle}
+                  className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-red-600 via-orange-600 to-amber-500 hover:from-red-500 hover:to-amber-400 active:scale-98 text-slate-950 font-black text-sm shadow-xl flex items-center justify-center gap-2 transition-all"
+                >
+                  <Swords className="w-5 h-5" /> コロシアン無制限生還戦に突入！
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -571,11 +976,17 @@ export const BattleScreen: React.FC<Props> = ({
             ))}
           </div>
 
-          {/* Enemy Stage Header & Enemy Line */}
-          <div className="space-y-2">
+          {/* Enemy Stage Header */}
+          <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-bold text-sky-300">
-              <span>{selectedStage.name}</span>
-              <span>ターゲット敵をタップで固定可能</span>
+              {isColosseumBattle ? (
+                <span className="text-amber-300 font-black flex items-center gap-1">
+                  <Flame className="w-4 h-4 text-red-500" /> コロシアム WAVE {colosseumWave} (撃破数: {colosseumKills})
+                </span>
+              ) : (
+                <span>{selectedStage.name}</span>
+              )}
+              <span className="text-[10px] text-slate-400">タップで敵をターゲット</span>
             </div>
 
             {/* Enemies Row */}
@@ -601,159 +1012,149 @@ export const BattleScreen: React.FC<Props> = ({
                     } ${isDead ? 'opacity-30 grayscale' : ''}`}
                   >
                     {isTargeted && (
-                      <span className="absolute -top-2.5 bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full flex items-center gap-0.5">
-                        <Crosshair className="w-2.5 h-2.5" /> LOCK
-                      </span>
+                      <Crosshair className="w-4 h-4 text-red-500 absolute -top-2 animate-ping" />
                     )}
 
-                    <CreatureAvatar svgType={eBase.svgType} element={eBase.element} size={58} />
-                    <span className="text-[11px] font-black truncate max-w-[80px] text-center mt-1">
-                      {eBase.name}
+                    <CreatureAvatar baseId={enemy.baseId} size="md" />
+
+                    <span className="text-[10px] font-black mt-1 text-slate-200 truncate max-w-[80px]">
+                      {eBase?.name}
                     </span>
 
-                    {/* Enemy HP Bar */}
-                    <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden mt-1 border border-slate-700">
+                    {/* HP Bar */}
+                    <div className="w-16 bg-slate-800 h-2 rounded-full overflow-hidden mt-1 border border-slate-700">
                       <div
-                        className="bg-red-500 h-full rounded-full transition-all duration-200"
+                        className="bg-red-500 h-full transition-all"
                         style={{ width: `${Math.max(0, (enemy.currentHp / enemy.maxHp) * 100)}%` }}
                       />
                     </div>
-                    <span className="text-[9px] text-red-300 font-bold mt-0.5">
+                    <span className="text-[9px] font-extrabold text-red-300 mt-0.5">
                       {enemy.currentHp}/{enemy.maxHp}
                     </span>
-
-                    {/* Friendship indicator */}
-                    <div className="text-[9px] text-pink-400 font-bold mt-0.5">
-                      ♥ {enemy.friendship}%
-                    </div>
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Action Tools: Feed Treat Button */}
-          <div className="flex items-center justify-between gap-2">
-            <button
-              onClick={() => setShowFeedModal(true)}
-              className="py-1.5 px-3 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-black text-xs shadow flex items-center gap-1 active:scale-95"
-            >
-              <Cookie className="w-4 h-4" /> 好物エサを投げる (なつき度UP)
-            </button>
-
-            <div className="flex items-center gap-1 text-xs text-sky-300 font-bold">
-              <span>ホイール手動回転:</span>
-              <button
-                onClick={() => handleRotateWheel('left')}
-                className="p-1.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-white active:scale-90"
-              >
-                ◀️
-              </button>
-              <button
-                onClick={() => handleRotateWheel('right')}
-                className="p-1.5 rounded-xl bg-sky-800 hover:bg-sky-700 text-white active:scale-90"
-              >
-                ▶️
-              </button>
-            </div>
+          {/* Action Log Bar */}
+          <div className="bg-slate-950 p-2 rounded-xl text-[10px] text-slate-300 font-mono h-12 overflow-y-auto border border-slate-800">
+            {battleLogs.map((log, index) => (
+              <p key={index} className="truncate">
+                {log}
+              </p>
+            ))}
           </div>
 
-          {/* Front Active Battlers (3 Slots) */}
+          {/* Active Front-line Team Row */}
           <div className="space-y-1">
-            <span className="text-xs font-black text-sky-400 flex items-center gap-1">
-              <Swords className="w-3.5 h-3.5" /> 前衛アタッカー (メイン戦闘中)
-            </span>
-            <div className="grid grid-cols-3 gap-2">
-              {getFrontThreeInstanceIds().map((instId, idx) => {
-                const creature = instId ? teamState[instId] : null;
-                const base = creature ? CREATURE_DATABASE[creature.baseId] : null;
+            <div className="flex items-center justify-between text-xs font-bold text-slate-300">
+              <span className="flex items-center gap-1 text-amber-300 font-extrabold">
+                <Shield className="w-3.5 h-3.5" /> 出撃中前衛メンバー (3体)
+              </span>
+              <button
+                onClick={() => setShowFeedModal(true)}
+                className="py-1 px-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-extrabold text-[10px] flex items-center gap-1 shadow"
+              >
+                <Cookie className="w-3 h-3" /> エサでなつき度UP
+              </button>
+            </div>
 
-                if (!creature || !base) {
+            <div className="grid grid-cols-3 gap-2">
+              {getFrontThreeInstanceIds().map((instId, fIdx) => {
+                if (!instId || !teamState[instId]) {
                   return (
-                    <div key={idx} className="p-3 bg-slate-950/60 rounded-2xl border border-dashed border-slate-800 text-center text-xs text-slate-500">
-                      空き枠
+                    <div
+                      key={fIdx}
+                      className="bg-slate-950 border border-dashed border-slate-800 rounded-2xl p-2 flex flex-col items-center justify-center text-slate-600 text-xs"
+                    >
+                      空きスロット
                     </div>
                   );
                 }
 
-                const isReadySoultimate = creature.soulGauge >= 100;
+                const cState = teamState[instId];
+                const base = CREATURE_DATABASE[cState.baseId];
+                const isReadySkill = cState.soulGauge >= 100;
 
                 return (
                   <div
-                    key={creature.instanceId}
-                    className={`relative flex flex-col items-center p-2 rounded-2xl border transition-all ${
-                      isReadySoultimate
-                        ? 'bg-amber-950/80 border-amber-400 ring-2 ring-amber-300 animate-pulse'
+                    key={instId}
+                    className={`p-2 rounded-2xl border flex flex-col items-center relative transition-all ${
+                      cState.currentHp <= 0
+                        ? 'bg-slate-950 border-slate-800 opacity-40 grayscale'
+                        : isReadySkill
+                        ? 'bg-gradient-to-b from-amber-950 to-slate-900 border-2 border-amber-400 ring-2 ring-amber-400/50'
                         : 'bg-slate-950 border-slate-800'
                     }`}
                   >
-                    <CreatureAvatar svgType={base.svgType} element={base.element} size={54} />
-                    <span className="text-[11px] font-bold text-slate-200 truncate w-full text-center mt-1">
-                      {base.name}
+                    <CreatureAvatar baseId={cState.baseId} size="md" />
+
+                    <span className="text-[10px] font-black mt-1 text-slate-100 truncate max-w-[80px]">
+                      {base?.name}
                     </span>
 
-                    {/* Attack Timer Charge Gauge */}
-                    <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden mt-1">
-                      <div
-                        className="bg-sky-400 h-full rounded-full transition-all duration-100"
-                        style={{ width: `${Math.min(100, creature.attackTimer)}%` }}
-                      />
-                    </div>
-
                     {/* HP Bar */}
-                    <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden mt-1 border border-slate-700">
+                    <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden mt-1 border border-slate-700">
                       <div
-                        className="bg-emerald-500 h-full rounded-full transition-all duration-200"
-                        style={{ width: `${Math.max(0, (creature.currentHp / creature.maxHp) * 100)}%` }}
+                        className="bg-emerald-500 h-full transition-all"
+                        style={{ width: `${Math.max(0, (cState.currentHp / cState.maxHp) * 100)}%` }}
                       />
                     </div>
-                    <span className="text-[9px] text-emerald-300 font-bold mt-0.5">
-                      {creature.currentHp}/{creature.maxHp}
+                    <span className="text-[9px] text-emerald-400 font-extrabold">
+                      {cState.currentHp}/{cState.maxHp}
                     </span>
 
                     {/* Soultimate Button */}
-                    <button
-                      disabled={!isReadySoultimate}
-                      onClick={() => handleStartSoultimateMiniGame(creature.instanceId)}
-                      className={`w-full mt-1.5 py-1 px-1 rounded-xl text-[10px] font-black transition-transform ${
-                        isReadySoultimate
-                          ? 'bg-amber-400 text-slate-900 shadow-lg active:scale-95 animate-bounce'
-                          : 'bg-slate-800 text-slate-500'
-                      }`}
-                    >
-                      {isReadySoultimate ? '⚡ 必殺技!' : `霊気 ${creature.soulGauge}%`}
-                    </button>
+                    {cState.currentHp > 0 && (
+                      <button
+                        disabled={!isReadySkill}
+                        onClick={() => handleStartSoultimateMiniGame(instId)}
+                        className={`w-full mt-1.5 py-1 rounded-xl text-[10px] font-black flex items-center justify-center gap-1 transition-all ${
+                          isReadySkill
+                            ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 animate-pulse shadow-md hover:scale-105'
+                            : 'bg-slate-800 text-slate-500'
+                        }`}
+                      >
+                        <Zap className="w-3 h-3" /> 必殺技
+                      </button>
+                    )}
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Battle Logs */}
-          <div className="bg-slate-950 p-2.5 rounded-2xl border border-slate-800 text-[11px] space-y-1 max-h-24 overflow-y-auto font-mono text-slate-300">
-            {battleLogs.map((log, i) => (
-              <p key={i} className="leading-tight">{log}</p>
-            ))}
+          {/* Yokai Watch Style Rotating Wheel Controls */}
+          <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-3">
+            <button
+              onClick={() => handleRotateWheel('left')}
+              className="py-2.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black text-xs shadow-lg flex items-center gap-1.5 flex-1 justify-center"
+            >
+              <RotateCw className="w-4 h-4 transform -scale-x-100" /> ホイール左回転
+            </button>
+            <button
+              onClick={() => handleRotateWheel('right')}
+              className="py-2.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black text-xs shadow-lg flex items-center gap-1.5 flex-1 justify-center"
+            >
+              <RotateCw className="w-4 h-4" /> ホイール右回転
+            </button>
           </div>
         </div>
       )}
 
-      {/* Mini-Game Soultimate Trigger Modal */}
+      {/* Mini-Game Soultimate Trigger Overlay Modal */}
       {activeMiniGame && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-4 text-white">
-          <div className="bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 text-center max-w-xs w-full space-y-4 shadow-2xl">
-            <span className="text-xs font-black text-amber-400 uppercase tracking-widest">
-              妖怪ウォッチ風 必殺技発動！
-            </span>
-            <h2 className="text-xl font-black text-white">
-              {activeMiniGame.type === 'tap' && '🔥 連打してパワーをためろ！'}
-              {activeMiniGame.type === 'trace' && '✨ 画面をタップしてなぞれ！'}
-              {activeMiniGame.type === 'spin' && '🌀 ホイールを回せ！'}
-            </h2>
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 max-w-xs w-full text-center text-white space-y-4 shadow-2xl">
+            <h3 className="text-lg font-black text-amber-300 flex items-center justify-center gap-2">
+              <Zap className="w-6 h-6 text-amber-400 animate-bounce" /> 必殺技チャージ！
+            </h3>
+            <p className="text-xs text-slate-300">画面を連続タップして妖気を解放せよ！</p>
 
-            <div className="w-full bg-slate-800 rounded-full h-4 overflow-hidden border border-slate-700">
+            <div className="w-full bg-slate-800 h-4 rounded-full overflow-hidden border border-amber-500/50">
               <div
-                className="bg-gradient-to-r from-amber-400 to-orange-500 h-full rounded-full transition-all"
+                className="bg-gradient-to-r from-amber-500 to-orange-500 h-full transition-all"
                 style={{
                   width: `${(activeMiniGame.progress / activeMiniGame.maxProgress) * 100}%`,
                 }}
@@ -762,9 +1163,9 @@ export const BattleScreen: React.FC<Props> = ({
 
             <button
               onClick={handleMiniGameStep}
-              className="w-full py-4 bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 font-black text-lg rounded-2xl shadow-lg active:scale-90 transition-transform"
+              className="w-full py-5 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-slate-950 font-black text-lg shadow-xl active:scale-95 transition-all"
             >
-              PUSH / TAP ! ({activeMiniGame.progress} / {activeMiniGame.maxProgress})
+              🔥 連打せよ！！ ({activeMiniGame.progress}/{activeMiniGame.maxProgress})
             </button>
           </div>
         </div>
@@ -772,35 +1173,42 @@ export const BattleScreen: React.FC<Props> = ({
 
       {/* Feed Treat Modal during battle */}
       {showFeedModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3">
-          <div className="bg-white rounded-3xl p-4 max-w-xs w-full space-y-3">
-            <div className="flex items-center justify-between border-b pb-2">
-              <h3 className="text-sm font-black text-slate-800">好物エサを投げる</h3>
-              <button onClick={() => setShowFeedModal(false)} className="text-slate-400 font-black">
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 max-w-xs w-full text-white space-y-3 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h3 className="text-sm font-black text-pink-400 flex items-center gap-1.5">
+                <Cookie className="w-4 h-4" /> エサを投げてなつき度アップ
+              </h3>
+              <button
+                onClick={() => setShowFeedModal(false)}
+                className="text-slate-400 hover:text-white font-bold text-xs"
+              >
                 ✕
               </button>
             </div>
 
             <div className="space-y-2 max-h-60 overflow-y-auto">
-              {Object.keys(playerState.foods).map((foodId) => {
-                const count = playerState.foods[foodId] || 0;
-                const fSpec = FOOD_DATABASE[foodId];
-                if (!fSpec || count <= 0) return null;
-
+              {Object.keys(FOOD_DATABASE).map((fId) => {
+                const count = playerState.foods[fId] || 0;
+                const fSpec = FOOD_DATABASE[fId];
                 return (
                   <div
-                    key={foodId}
-                    onClick={() => handleThrowTreatToEnemy(foodId)}
-                    className="flex items-center justify-between p-2.5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-pink-300 cursor-pointer"
+                    key={fId}
+                    className="p-2.5 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2">
                       <span className="text-xl">{fSpec.iconSymbol}</span>
                       <div>
-                        <p className="text-xs font-bold text-slate-800">{fSpec.name}</p>
-                        <p className="text-[10px] text-slate-500">所持数: {count}</p>
+                        <p className="text-xs font-bold text-slate-200">{fSpec.name}</p>
+                        <p className="text-[10px] text-slate-400">所持: {count}個</p>
                       </div>
                     </div>
-                    <button className="py-1 px-3 bg-pink-500 text-white rounded-xl text-xs font-bold">
+
+                    <button
+                      disabled={count <= 0}
+                      onClick={() => handleThrowTreatToEnemy(fId)}
+                      className="py-1.5 px-3 rounded-xl bg-pink-600 disabled:bg-slate-800 text-white font-black text-xs"
+                    >
                       投げる
                     </button>
                   </div>
@@ -811,92 +1219,85 @@ export const BattleScreen: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Character-Specific Soultimate Visual Effect Overlay */}
-      {activeSkillEffect && (
-        <div className="fixed inset-0 z-50 pointer-events-none flex flex-col items-center justify-center p-4 overflow-hidden animate-fade-in">
-          {activeSkillEffect.element === 'water' && (
-            <div className="absolute inset-0 bg-gradient-to-t from-cyan-600/90 via-sky-900/90 to-blue-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
-              <div className="text-7xl animate-bounce">🌊</div>
-              <p className="text-2xl font-black text-cyan-200 mt-2 tracking-widest animate-pulse">大津波ヒドロブラスト！！</p>
-            </div>
-          )}
-          {activeSkillEffect.element === 'electric' && (
-            <div className="absolute inset-0 bg-gradient-to-tr from-yellow-500/90 via-amber-800/90 to-slate-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
-              <div className="text-7xl animate-ping">⚡</div>
-              <p className="text-2xl font-black text-amber-300 mt-2 tracking-widest animate-pulse">雷撃ギガボルト放電！！</p>
-            </div>
-          )}
-          {activeSkillEffect.element === 'flame' && (
-            <div className="absolute inset-0 bg-gradient-to-t from-red-600/90 via-orange-900/90 to-slate-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
-              <div className="text-7xl animate-bounce">🔥</div>
-              <p className="text-2xl font-black text-orange-200 mt-2 tracking-widest animate-pulse">紅蓮インフェルノバースト！！</p>
-            </div>
-          )}
-          {activeSkillEffect.element === 'poison' && (
-            <div className="absolute inset-0 bg-gradient-to-tr from-purple-800/90 via-fuchsia-950/90 to-emerald-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
-              <div className="text-7xl animate-bounce">🧪</div>
-              <p className="text-2xl font-black text-fuchsia-300 mt-2 tracking-widest animate-pulse">劇毒ヴェノムスプラッシュ！！</p>
-            </div>
-          )}
-          {activeSkillEffect.element === 'dark' && (
-            <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-purple-950/95 to-slate-950/95 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
-              <div className="text-7xl animate-pulse">🌌</div>
-              <p className="text-2xl font-black text-purple-300 mt-2 tracking-widest animate-pulse">ヴォイドダークホール！！</p>
-            </div>
-          )}
-          {activeSkillEffect.element === 'cosmic' && (
-            <div className="absolute inset-0 bg-gradient-to-tr from-pink-600/90 via-purple-900/90 to-indigo-950/90 backdrop-blur-sm animate-pulse flex flex-col items-center justify-center">
-              <div className="text-7xl animate-spin">✨</div>
-              <p className="text-2xl font-black text-pink-200 mt-2 tracking-widest animate-pulse">銀河スターライトカノン！！</p>
-            </div>
-          )}
-
-          {/* Skill Name Banner */}
-          <div className="relative z-10 bg-slate-950/90 border-2 border-amber-400 p-4 rounded-3xl text-center shadow-2xl scale-110">
-            <span className="text-xs font-black text-amber-400 uppercase tracking-widest">
-              必殺技発動 — {activeSkillEffect.creatureName}
-            </span>
-            <h2 className="text-2xl font-black text-white mt-1">【{activeSkillEffect.skillName}】</h2>
-          </div>
-        </div>
-      )}
-
-      {/* Battle Win / Loss Modal */}
+      {/* Battle Result Overlay Modal */}
       {battleResult && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-sky-800 rounded-3xl p-6 max-w-xs w-full text-center text-white space-y-4 shadow-2xl">
-            <div className="text-4xl">{battleResult === 'win' ? '🎉' : '💀'}</div>
-            <h2 className="text-2xl font-black text-sky-400">
-              {battleResult === 'win' ? 'VICTORY!' : 'DEFEAT...'}
-            </h2>
+        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in">
+          <div className="bg-slate-900 border-2 border-amber-400 rounded-3xl p-6 max-w-xs w-full text-center text-white space-y-4 shadow-2xl">
+            {battleResult === 'win' ? (
+              <>
+                <Award className="w-14 h-14 text-amber-400 mx-auto animate-bounce" />
+                <h3 className="text-xl font-black text-amber-300">VICTORY！ 勝利達成！</h3>
 
-            {battleResult === 'win' && (
-              <div className="space-y-2 text-xs bg-slate-950 p-3 rounded-2xl border border-slate-800">
-                <p className="text-emerald-400 font-bold">💰 コイン: +{selectedStage.rewards.coins}</p>
-                <p className="text-cyan-300 font-bold">🔮 パール: +{selectedStage.rewards.pearls}</p>
-                {capturedFish && (
-                  <div className="mt-2 pt-2 border-t border-slate-800 text-amber-300 font-black flex flex-col items-center gap-1">
-                    <span>✨【捕獲成功】仲間になった！</span>
-                    <CreatureAvatar
-                      svgType={CREATURE_DATABASE[capturedFish]?.svgType || 'tuna'}
-                      element={CREATURE_DATABASE[capturedFish]?.element || 'water'}
-                      size={60}
-                    />
-                    <span>{CREATURE_DATABASE[capturedFish]?.name}</span>
+                {/* Achieved Stars Display */}
+                {selectedStage.starMissions && (
+                  <div className="bg-slate-950 p-3 rounded-2xl border border-amber-500/40 space-y-1.5 text-left">
+                    <p className="text-xs font-black text-amber-300 flex items-center gap-1">
+                      <Star className="w-4 h-4 fill-amber-400 text-amber-400" /> ステージ★ミッション判定:
+                    </p>
+                    {selectedStage.starMissions.map((m, idx) => {
+                      const achieved = achievedStars[idx];
+                      return (
+                        <div
+                          key={idx}
+                          className={`text-xs flex items-center gap-1.5 ${
+                            achieved ? 'text-amber-300 font-bold' : 'text-slate-500'
+                          }`}
+                        >
+                          {achieved ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-slate-600 shrink-0" />
+                          )}
+                          <span className="truncate">{m.description}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
-              </div>
-            )}
 
-            <button
-              onClick={() => {
-                soundManager.playClick();
-                setBattleResult(null);
-              }}
-              className="w-full py-3 bg-sky-500 hover:bg-sky-600 font-black text-sm rounded-2xl transition-colors shadow-md"
-            >
-              拠点に戻る
-            </button>
+                {capturedFish && (
+                  <div className="bg-gradient-to-r from-pink-950 to-purple-950 p-3 rounded-2xl border border-pink-500/50">
+                    <p className="text-xs font-black text-pink-300">
+                      ✨【仲間ゲット！】 {CREATURE_DATABASE[capturedFish]?.name} の捕獲に成功！
+                    </p>
+                  </div>
+                )}
+
+                <button
+                  onClick={() => setBattleResult(null)}
+                  className="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-black text-sm shadow-md"
+                >
+                  拠点へ帰還
+                </button>
+              </>
+            ) : battleResult === 'colosseum_end' ? (
+              <>
+                <Flame className="w-14 h-14 text-red-500 mx-auto animate-bounce" />
+                <h3 className="text-xl font-black text-red-400">コロシアム結果発表</h3>
+                <div className="p-3 bg-slate-950 rounded-2xl border border-red-500/40">
+                  <p className="text-xs text-slate-400">最終到達記録</p>
+                  <p className="text-2xl font-black text-amber-300 mt-1">{colosseumKills} 体撃破突破！</p>
+                </div>
+                <button
+                  onClick={() => setBattleResult(null)}
+                  className="w-full py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-black text-sm shadow-md"
+                >
+                  結果を確定して戻る
+                </button>
+              </>
+            ) : (
+              <>
+                <XCircle className="w-14 h-14 text-red-500 mx-auto" />
+                <h3 className="text-xl font-black text-red-400">DEFEAT... 敗北</h3>
+                <p className="text-xs text-slate-300">陣形回転やエサやりで体制を整え再挑戦しよう！</p>
+                <button
+                  onClick={() => setBattleResult(null)}
+                  className="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-black text-sm shadow-md"
+                >
+                  閉じる
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

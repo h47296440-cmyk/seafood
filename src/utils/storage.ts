@@ -74,6 +74,17 @@ export function calculateMaxExp(level: number, rarity = 'C'): number {
   return Math.max(100, expReq);
 }
 
+export function getMaxLevelCap(clearedStages: string[] = []): number {
+  let cap = 10; // 初期上限はLv.10
+  if (clearedStages.includes('stage_1_3')) cap = 20;
+  if (clearedStages.includes('stage_2_3')) cap = 30;
+  if (clearedStages.includes('stage_3_3')) cap = 40;
+  if (clearedStages.includes('stage_4_3')) cap = 50;
+  if (clearedStages.includes('stage_5_3')) cap = 60;
+  if (clearedStages.includes('stage_6_3')) cap = 70;
+  return cap;
+}
+
 export function createPlayerCreatureInstance(baseId: string, level = 1): PlayerCreature {
   const base = CREATURE_DATABASE[baseId];
 
@@ -109,59 +120,59 @@ export function createPlayerCreatureInstance(baseId: string, level = 1): PlayerC
 }
 
 const DEFAULT_QUESTS: Quest[] = [
-  // 初心者応援イベント (Beginner Event)
+  // 初心者応援イベント (Beginner Event - Harder & Balanced Rewards)
   {
-    id: 'q_beginner_win',
+    id: 'q_beginner_area1',
     category: 'beginner',
-    title: '【初心者応援】初陣の勝利',
-    description: 'バトルで1回勝利して仲間を増やそう！',
-    rewardType: 'ticket_sr',
+    title: '【試練】エリア1制覇',
+    description: '1-3 サンゴの秘密基地をクリアしてレベル上限(Lv.20)を開放せよ！',
+    rewardType: 'ticket_sr', // 唯一の確定チケット(1枚)
     rewardAmount: 1,
     targetCount: 1,
     currentCount: 0,
     isClaimed: false,
   },
   {
-    id: 'q_beginner_feed',
+    id: 'q_beginner_colosseum',
     category: 'beginner',
-    title: '【初心者応援】海洋生命の育成',
-    description: '魚にエサを与えて成長させよう！',
+    title: '【試練】コロシアム勝ち抜き',
+    description: 'エンドレスコロシアムで累計5WAVE以上の撃破を達成せよ！',
     rewardType: 'pearls',
-    rewardAmount: 1000,
+    rewardAmount: 500,
+    targetCount: 5,
+    currentCount: 0,
+    isClaimed: false,
+  },
+  {
+    id: 'q_beginner_lv10',
+    category: 'beginner',
+    title: '【試練】限界突破への育成',
+    description: '海洋生物をLv.10まで育て上げよ！',
+    rewardType: 'coins',
+    rewardAmount: 10000,
     targetCount: 1,
     currentCount: 0,
     isClaimed: false,
   },
   {
-    id: 'q_beginner_gacha',
+    id: 'q_beginner_stars',
     category: 'beginner',
-    title: '【初心者応援】召喚の神秘',
-    description: 'ガチャを1回引いて召喚を試そう！',
-    rewardType: 'coins',
-    rewardAmount: 5000,
-    targetCount: 1,
+    title: '【試練】★ミッションハンター',
+    description: 'ステージミッションの★(星)を合計5個獲得せよ！',
+    rewardType: 'ticket_normal',
+    rewardAmount: 3,
+    targetCount: 5,
     currentCount: 0,
     isClaimed: false,
   },
   {
     id: 'q_beginner_fusion',
     category: 'beginner',
-    title: '【初心者応援】生命の合成進化',
-    description: '同じ魚または異なる魚を合成進化させよう！',
-    rewardType: 'ticket_ex',
-    rewardAmount: 1,
-    targetCount: 1,
-    currentCount: 0,
-    isClaimed: false,
-  },
-  {
-    id: 'q_beginner_cultivate',
-    category: 'beginner',
-    title: '【初心者応援】バイオエサの自家栽培',
-    description: '培養所でエサを1回収穫しよう！',
-    rewardType: 'ticket_normal',
-    rewardAmount: 3,
-    targetCount: 1,
+    title: '【試練】生命の合成進化',
+    description: '交配・合成進化を2回成功させよ！',
+    rewardType: 'pearls',
+    rewardAmount: 800,
+    targetCount: 2,
     currentCount: 0,
     isClaimed: false,
   },
