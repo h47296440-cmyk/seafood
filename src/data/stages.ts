@@ -60,7 +60,7 @@ export const WORLDS_CONFIG = [
   },
   {
     id: 'world_7',
-    name: 'ワールド 7: 🌌 アニマルズ・ロワイヤル神域',
+    name: 'ワールド 7: 🌌 シーフードロワイヤル終極神域',
     subTitle: '全生物の頂点・終極覇者への試練',
     theme: 'cosmic' as const,
     bgGradient: 'from-slate-950 via-purple-950 to-pink-950',
@@ -545,7 +545,7 @@ export const STAGES_DATABASE: (Stage & {
   },
 
   // ============================================================
-  // 🌌 WORLD 7: アニマルズ・ロワイヤル終極神域 (Cosmic Apex)
+  // 🌌 WORLD 7: シーフードロワイヤル終極神域 (Cosmic Apex)
   // ============================================================
   {
     id: 'stage_7_1',
@@ -553,7 +553,7 @@ export const STAGES_DATABASE: (Stage & {
     pos: { x: 18, y: 65 },
     connections: ['stage_7_2'],
     name: '7-1 蒼穹の聖獣門',
-    area: 'W7: アニマルズ・ロワイヤル神域',
+    area: 'W7: シーフードロワイヤル神域',
     recommendedLevel: 110,
     enemies: [
       { baseId: 'sky_griffon_celestial', level: 108, captureChance: 0.02 },
@@ -573,7 +573,7 @@ export const STAGES_DATABASE: (Stage & {
     pos: { x: 48, y: 35 },
     connections: ['stage_7_3'],
     name: '7-2 天帝竜の星雲座',
-    area: 'W7: アニマルズ・ロワイヤル神域',
+    area: 'W7: シーフードロワイヤル神域',
     recommendedLevel: 125,
     enemies: [
       { baseId: 'sky_bahamut_apex', level: 122, captureChance: 0.01 },
@@ -592,8 +592,8 @@ export const STAGES_DATABASE: (Stage & {
     worldId: 'world_7',
     pos: { x: 82, y: 50 },
     isBossStage: true,
-    name: '7-3 終極神域・アニマルズロワイヤル覇皇宮 👑',
-    area: 'W7: アニマルズ・ロワイヤル神域',
+    name: '7-3 終極神域・シーフードロワイヤル覇皇宮 👑',
+    area: 'W7: シーフードロワイヤル神域',
     recommendedLevel: 150,
     enemies: [
       { baseId: 'sea_orochi_god', level: 145, captureChance: 0.005 },

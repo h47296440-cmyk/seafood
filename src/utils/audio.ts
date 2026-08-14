@@ -212,6 +212,54 @@ export const soundManager = {
     });
   },
 
+  playBattleStart() {
+    this.playVictory();
+  },
+
+  playWheelSpin() {
+    this.playWheelRotate();
+  },
+
+  playDefeat() {
+    if (isMuted) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [300, 260, 220, 180];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+      gain.gain.setValueAtTime(0.2, now + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.12 + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.18);
+    });
+  },
+
+  playHitDamage() {
+    this.playAttackHit();
+  },
+
+  playSkillReady() {
+    this.playSoultimateRelease();
+  },
+
+  playSoultimate() {
+    this.playSoultimateRelease();
+  },
+
+  playFeed() {
+    this.playFeedBite();
+  },
+
+  playGachaPull() {
+    this.playGachaChime();
+  },
+
   playFanfare() {
     this.playVictory();
   },

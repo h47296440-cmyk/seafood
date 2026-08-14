@@ -89,11 +89,30 @@ export const CreatureAvatar: React.FC<Props> = ({
       case 'scallop':
         return (
           <g>
-            <path d="M50,85 C20,80 15,40 50,20 C85,40 80,80 50,85 Z" fill="#fde68a" stroke="#d97706" strokeWidth="2.5" />
-            <path d="M50,20 L50,85 M35,26 L42,83 M65,26 L58,83" stroke="#b45309" strokeWidth="2" />
-            <circle cx="42" cy="52" r="4" fill="#000000" />
-            <circle cx="58" cy="52" r="4" fill="#000000" />
-            <path d="M46,62 Q50,66 54,62" fill="none" stroke="#b45309" strokeWidth="2" />
+            {/* Scallop fan shell shape with beautiful scallop ridges */}
+            <path
+              d="M50,85 C20,80 12,45 20,28 C26,20 38,18 50,18 C62,18 74,20 80,28 C88,45 80,80 50,85 Z"
+              fill="#fef08a"
+              stroke="#d97706"
+              strokeWidth="2.5"
+            />
+            {/* Fan Shell Grooves */}
+            <path
+              d="M50,18 L50,85 M35,22 Q42,50 44,82 M65,22 Q58,50 56,82 M24,32 Q36,55 40,80 M76,32 Q64,55 60,80"
+              fill="none"
+              stroke="#d97706"
+              strokeWidth="1.8"
+            />
+            {/* Shell Base Hinge */}
+            <path d="M38,83 L62,83 L58,89 L42,89 Z" fill="#b45309" stroke="#78350f" strokeWidth="1.5" />
+            {/* Cute Face inside shell */}
+            <circle cx="41" cy="50" r="4.5" fill="#1e293b" />
+            <circle cx="42.5" cy="48.5" r="1.5" fill="#ffffff" />
+            <circle cx="59" cy="50" r="4.5" fill="#1e293b" />
+            <circle cx="60.5" cy="48.5" r="1.5" fill="#ffffff" />
+            <circle cx="34" cy="56" r="3.5" fill="#f43f5e" opacity="0.6" />
+            <circle cx="66" cy="56" r="3.5" fill="#f43f5e" opacity="0.6" />
+            <path d="M46,58 Q50,63 54,58" fill="none" stroke="#b45309" strokeWidth="2" strokeLinecap="round" />
           </g>
         );
 
@@ -171,12 +190,27 @@ export const CreatureAvatar: React.FC<Props> = ({
       case 'kraken_god':
         return (
           <g>
-            <path d="M50,10 C25,10 20,40 30,60 C40,75 60,75 70,60 C80,40 75,10 50,10 Z" fill="#581c87" stroke="#3b0764" strokeWidth="2.5" />
-            <path d="M25,65 Q10,85 5,95 M35,70 Q25,90 22,96 M65,70 Q75,90 78,96 M75,65 Q90,85 95,95" fill="none" stroke="#7e22ce" strokeWidth="4" strokeLinecap="round" />
-            <circle cx="40" cy="40" r="7" fill="#ef4444" />
-            <circle cx="40" cy="40" r="3" fill="#000000" />
-            <circle cx="60" cy="40" r="7" fill="#ef4444" />
-            <circle cx="60" cy="40" r="3" fill="#000000" />
+            <path
+              d="M50,12 C28,12 24,42 32,62 C40,75 60,75 68,62 C76,42 72,12 50,12 Z"
+              fill="#581c87"
+              stroke="#3b0764"
+              strokeWidth="2.5"
+            />
+            {/* Tentacles */}
+            <path
+              d="M26,62 Q10,75 6,92 M34,68 Q22,82 20,95 M44,72 Q40,86 42,96 M56,72 Q60,86 58,96 M66,68 Q78,82 80,95 M74,62 Q90,75 94,92"
+              fill="none"
+              stroke="#7e22ce"
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+            {/* Sinister Red Eyes */}
+            <circle cx="38" cy="42" r="6" fill="#ef4444" stroke="#7f1d1d" strokeWidth="1" />
+            <circle cx="38" cy="42" r="2.5" fill="#000000" />
+            <circle cx="62" cy="42" r="6" fill="#ef4444" stroke="#7f1d1d" strokeWidth="1" />
+            <circle cx="62" cy="42" r="2.5" fill="#000000" />
+            {/* Dark Aura Mark */}
+            <path d="M46,26 L54,26 L50,32 Z" fill="#c084fc" />
           </g>
         );
 

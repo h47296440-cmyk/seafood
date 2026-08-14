@@ -111,6 +111,37 @@ export const BattleScreen: React.FC<Props> = ({
   } | null>(null);
 
   const battleIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const teamStateRef = useRef<Record<string, BattleCreatureState>>({});
+  const enemiesRef = useRef<BattleCreatureState[]>([]);
+
+  useEffect(() => {
+    teamStateRef.current = teamState;
+  }, [teamState]);
+
+  useEffect(() => {
+    enemiesRef.current = enemies;
+  }, [enemies]);
+
+  // Reactive all-faint / defeat checker to guarantee immediate battle end
+  useEffect(() => {
+    if (!isInBattle) return;
+    const assignedTeamIds = wheelSlots.filter((id): id is string => Boolean(id));
+    if (assignedTeamIds.length === 0) return;
+
+    const hasAlive = assignedTeamIds.some((id) => (teamState[id]?.currentHp ?? 0) > 0);
+    if (!hasAlive) {
+      setIsInBattle(false);
+      if (battleIntervalRef.current) clearInterval(battleIntervalRef.current);
+      soundManager.playDefeat();
+      if (isColosseumBattle) {
+        setBattleResult('colosseum_end');
+        if (onFinishColosseum) onFinishColosseum(colosseumKills);
+      } else {
+        setBattleResult('lose');
+        onBattleLose();
+      }
+    }
+  }, [teamState, isInBattle, wheelSlots, isColosseumBattle, colosseumKills, onFinishColosseum, onBattleLose]);
 
   // Calculate total stars collected across all stages
   const totalStarsCount: number = Object.values(playerState.stageStars || {}).reduce<number>((sum, stars) => {
@@ -177,9 +208,10 @@ export const BattleScreen: React.FC<Props> = ({
         baseId: e.baseId,
         level: e.level,
         exp: 0,
-        affection: 0,
+        maxExp: 100,
+        friendship: 0,
+        acquiredAt: Date.now(),
         stats: { hp: maxHp, atk, def, spd },
-        maxLevel: 100,
         currentHp: maxHp,
         maxHp,
         attackTimer: Math.floor(Math.random() * 40),
@@ -200,9 +232,10 @@ export const BattleScreen: React.FC<Props> = ({
         baseId: stage.boss.baseId,
         level: stage.boss.level,
         exp: 0,
-        affection: 0,
+        maxExp: 100,
+        friendship: 0,
+        acquiredAt: Date.now(),
         stats: { hp: maxHp, atk, def, spd },
-        maxLevel: 100,
         currentHp: maxHp,
         maxHp,
         attackTimer: 20,
@@ -234,9 +267,10 @@ export const BattleScreen: React.FC<Props> = ({
       baseId: randomBaseId,
       level: enemyLevel,
       exp: 0,
-      affection: 0,
+      maxExp: 500,
+      friendship: 0,
+      acquiredAt: Date.now(),
       stats: { hp: maxHp, atk, def, spd },
-      maxLevel: 500,
       currentHp: maxHp,
       maxHp,
       attackTimer: Math.floor(Math.random() * 40),
@@ -294,12 +328,19 @@ export const BattleScreen: React.FC<Props> = ({
     if (!isInBattle || activeMiniGame || activeSkillEffect) return;
 
     battleIntervalRef.current = setInterval(() => {
-      // 1. Check Team All Defeated
+      const currentTeam = teamStateRef.current;
+      const currentEnemies = enemiesRef.current;
       const frontIds = getFrontThreeInstanceIds();
-      const allMembersAlive = Object.values(teamState).some((c) => c.currentHp > 0);
-      if (!allMembersAlive && Object.keys(teamState).length > 0) {
+
+      // 1. Check Team All Defeated (Check all assigned slots in player's team)
+      const assignedTeamIds = wheelSlots.filter((id): id is string => Boolean(id));
+      const hasAliveTeamMember = assignedTeamIds.some(
+        (instId) => (currentTeam[instId]?.currentHp ?? 0) > 0
+      );
+
+      if (!hasAliveTeamMember && assignedTeamIds.length > 0) {
         setIsInBattle(false);
-        clearInterval(battleIntervalRef.current!);
+        if (battleIntervalRef.current) clearInterval(battleIntervalRef.current);
         soundManager.playDefeat();
         if (isColosseumBattle) {
           setBattleResult('colosseum_end');
@@ -312,19 +353,19 @@ export const BattleScreen: React.FC<Props> = ({
       }
 
       // 2. Check Enemies Defeated
-      if (!isColosseumBattle && enemies.length > 0 && enemies.every((e) => e.currentHp <= 0)) {
+      if (!isColosseumBattle && currentEnemies.length > 0 && currentEnemies.every((e) => e.currentHp <= 0)) {
         setIsInBattle(false);
-        clearInterval(battleIntervalRef.current!);
+        if (battleIntervalRef.current) clearInterval(battleIntervalRef.current);
         handleBattleWinProcess();
         return;
       }
 
       // 3. Increment Team Attack Timers & Execute Attacks
       setTeamState((prevTeam) => {
-        const currentTeam = { ...prevTeam };
+        const nextTeam = { ...prevTeam };
         frontIds.forEach((instId) => {
-          if (!instId || !currentTeam[instId]) return;
-          const creature = currentTeam[instId];
+          if (!instId || !nextTeam[instId]) return;
+          const creature = nextTeam[instId];
           if (creature.currentHp > 0) {
             const spdBonus = Math.max(1, creature.stats.spd / 12);
             creature.attackTimer = Math.min(100, creature.attackTimer + 3 * spdBonus);
@@ -333,8 +374,8 @@ export const BattleScreen: React.FC<Props> = ({
 
         // Team Members Attack
         frontIds.forEach((instId) => {
-          if (!instId || !currentTeam[instId]) return;
-          const creature = currentTeam[instId];
+          if (!instId || !nextTeam[instId]) return;
+          const creature = nextTeam[instId];
           if (creature && creature.currentHp > 0 && creature.attackTimer >= 100) {
             creature.attackTimer = 0;
 
@@ -374,10 +415,10 @@ export const BattleScreen: React.FC<Props> = ({
               creature.soulGauge = Math.min(100, creature.soulGauge + soulGain);
 
               const updatedHp = Math.max(0, target.currentHp - rawDmg);
-              logMessage(`💥 ${base?.name}${giantKillingText}の攻撃！ ${tBase?.name} に ${rawDmg}ダメージ！ ${habEffect.message}`);
+              logMessage(`💥 ${base?.name || '仲間'}${giantKillingText}の攻撃！ ${tBase?.name || '敵'} に ${rawDmg}ダメージ！ ${habEffect.message}`);
               addFloatingText(
-                `-${rawDmg} ${habEffect.advantage === 'advantage' ? '💥効果抜群' : ''}`,
-                habEffect.advantage === 'advantage' ? '#38bdf8' : base?.rarity === 'C' ? '#f59e0b' : '#f87171'
+                `-${rawDmg} ${habEffect.relation === 'advantage' ? '💥効果抜群' : ''}`,
+                habEffect.relation === 'advantage' ? '#38bdf8' : base?.rarity === 'C' ? '#f59e0b' : '#f87171'
               );
 
               const nextEnemies = [...currEnemies];
@@ -400,22 +441,26 @@ export const BattleScreen: React.FC<Props> = ({
             });
           }
         });
-        return { ...currentTeam };
+        teamStateRef.current = nextTeam;
+        return nextTeam;
       });
 
       // 4. Increment Enemy Timers & Enemy Attacks
       setEnemies((currEnemies) => {
-        currEnemies.forEach((enemy) => {
+        const nextEnemies = [...currEnemies];
+        nextEnemies.forEach((enemy) => {
           if (enemy.currentHp > 0 && enemy.attackTimer >= 100) {
             enemy.attackTimer = 0;
 
             const aliveFrontMembers = frontIds.filter(
-              (id): id is string => id !== null && (teamState[id]?.currentHp ?? 0) > 0
+              (id): id is string => id !== null && (teamStateRef.current[id]?.currentHp ?? 0) > 0
             );
 
             if (aliveFrontMembers.length > 0) {
               const targetId = aliveFrontMembers[Math.floor(Math.random() * aliveFrontMembers.length)];
-              const targetCreature = teamState[targetId];
+              const targetCreature = teamStateRef.current[targetId];
+              if (!targetCreature) return;
+
               const eBase = CREATURE_DATABASE[enemy.baseId];
               const tBase = CREATURE_DATABASE[targetCreature.baseId];
 
@@ -428,7 +473,7 @@ export const BattleScreen: React.FC<Props> = ({
               );
 
               soundManager.playHitDamage();
-              logMessage(`💢 ${eBase?.name} の反撃！ ${tBase?.name} が ${dmg} 被弾！ ${habEffect.message}`);
+              logMessage(`💢 ${eBase?.name || '敵'} の反撃！ ${tBase?.name || '仲間'} が ${dmg} 被弾！ ${habEffect.message}`);
               addFloatingText(`-${dmg}`, '#ef4444');
 
               setTeamState((prev) => {
@@ -437,12 +482,14 @@ export const BattleScreen: React.FC<Props> = ({
                 const nextHp = Math.max(0, updatedTarget.currentHp - dmg);
                 if (nextHp <= 0 && updatedTarget.currentHp > 0) {
                   faintedCountRef.current += 1;
-                  logMessage(`💀 ${tBase?.name} は力尽きてしまった！`);
+                  logMessage(`💀 ${tBase?.name || '仲間'} は力尽きてしまった！`);
                 }
-                return {
+                const updatedState = {
                   ...prev,
                   [targetId]: { ...updatedTarget, currentHp: nextHp },
                 };
+                teamStateRef.current = updatedState;
+                return updatedState;
               });
             }
           } else if (enemy.currentHp > 0) {
@@ -450,7 +497,8 @@ export const BattleScreen: React.FC<Props> = ({
             enemy.attackTimer = Math.min(100, enemy.attackTimer + 2.5 * spdBonus);
           }
         });
-        return [...currEnemies];
+        enemiesRef.current = nextEnemies;
+        return nextEnemies;
       });
     }, 150);
 
@@ -573,7 +621,7 @@ export const BattleScreen: React.FC<Props> = ({
     setActiveSkillEffect({
       element: base?.element || 'water',
       creatureName: base?.name || 'アニマル',
-      skillName: base?.soultimateName || '必殺技',
+      skillName: base?.skillName || '必殺技',
     });
 
     setTimeout(() => {
@@ -606,7 +654,7 @@ export const BattleScreen: React.FC<Props> = ({
         [instanceId]: { ...prev[instanceId], soulGauge: 0 },
       }));
 
-      logMessage(`🌟【超必殺技発動!!】 ${base?.name} の「${base?.soultimateName}」が全敵に炸裂！`);
+      logMessage(`🌟【超必殺技発動!!】 ${base?.name} の「${base?.skillName}」が全敵に炸裂！`);
     }, 1200);
   };
 
@@ -619,7 +667,7 @@ export const BattleScreen: React.FC<Props> = ({
     onConsumeFood(foodId);
     setShowFeedModal(false);
     logMessage(`🍖 敵に「${food.name}」を投げた！ 好感度が大幅に上昇！`);
-    addFloatingText(`❤️ +${food.affectionBonus}`, '#ec4899');
+    addFloatingText(`❤️ 友好度UP!`, '#ec4899');
   };
 
   return (

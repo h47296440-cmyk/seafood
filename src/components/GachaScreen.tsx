@@ -27,12 +27,12 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
     switch (selectedBanner) {
       case 'normal':
         return {
-          title: 'アニマルズ・ロワイヤル召喚ガチャ',
+          title: 'シーフードロワイヤル召喚ガチャ',
           subtitle: '海・陸・空の生物やエサが手に入る標準ガチャ！',
           costSingle: 300,
           costMulti: 3000,
           bgGradient: 'from-sky-900 via-indigo-950 to-slate-900 border-sky-500/40',
-          icon: '🐾',
+          icon: '🐟',
         };
       case 'ex_legend':
         return {
@@ -54,31 +54,32 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
         };
       default:
         return {
-          title: 'アニマルズ・ロワイヤル召喚ガチャ',
+          title: 'シーフードロワイヤル召喚ガチャ',
           subtitle: '海・陸・空の生物やエサが手に入る標準ガチャ！',
           costSingle: 300,
           costMulti: 3000,
           bgGradient: 'from-sky-900 via-indigo-950 to-slate-900 border-sky-500/40',
-          icon: '🐾',
+          icon: '🐟',
         };
     }
   };
 
   const currentBannerInfo = getBannerDetails();
 
-  const handlePull = (count: number) => {
+  const handlePull = (count: number, bannerTypeOverride?: GachaBannerType) => {
+    const bannerToUse = bannerTypeOverride || selectedBanner;
     soundManager.playGachaPull();
     setIsPullingAnimation(true);
 
     setTimeout(() => {
       setIsPullingAnimation(false);
-      const res = onExecuteGacha(count, selectedBanner);
+      const res = onExecuteGacha(count, bannerToUse);
       if (res && res.results.length > 0) {
         setPullResultsModal(res.results);
 
         const hasExOrSsr = res.results.some((r) => {
           if (r.type === 'creature') {
-            const rarity = CREATURE_DATABASE[r.itemId]?.rarity;
+            const rarity = r.creature?.rarity || (r.itemId ? CREATURE_DATABASE[r.itemId]?.rarity : undefined);
             return rarity === 'EX' || rarity === 'SSR';
           }
           return false;
@@ -91,7 +92,7 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
           soundManager.playVictory();
         }
       }
-    }, 1000);
+    }, 900);
   };
 
   return (
@@ -207,7 +208,7 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
           <button
             disabled={isPullingAnimation || playerState.pearls < currentBannerInfo.costSingle}
             onClick={() => handlePull(1)}
-            className="py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 disabled:bg-slate-800 font-black text-xs shadow-lg active:scale-95 transition-all text-white flex flex-col items-center"
+            className="py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 disabled:bg-slate-800 font-black text-xs shadow-lg active:scale-95 transition-all text-white flex flex-col items-center cursor-pointer hover:opacity-90"
           >
             <span>1回召喚</span>
             <span className="text-[10px] text-sky-200">💎 {currentBannerInfo.costSingle} 真珠</span>
@@ -216,7 +217,7 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
           <button
             disabled={isPullingAnimation || playerState.pearls < currentBannerInfo.costMulti}
             onClick={() => handlePull(10)}
-            className="py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 disabled:bg-slate-800 font-black text-xs shadow-lg active:scale-95 transition-all text-slate-950 flex flex-col items-center"
+            className="py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-500 disabled:bg-slate-800 font-black text-xs shadow-lg active:scale-95 transition-all text-slate-950 flex flex-col items-center cursor-pointer hover:opacity-90"
           >
             <span className="flex items-center gap-1 font-black">
               <Sparkles className="w-3.5 h-3.5" /> 10連召喚 (SR確定!)
@@ -227,23 +228,69 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
       </div>
 
       {/* Ticket Gacha Section */}
-      <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 text-white space-y-3">
-        <h3 className="text-xs font-black text-slate-300 flex items-center gap-1.5">
-          <Gift className="w-4 h-4 text-pink-400" /> 所持チケット召喚
-        </h3>
+      <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 text-white space-y-3 shadow-lg">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xs font-black text-slate-200 flex items-center gap-1.5">
+            <Gift className="w-4 h-4 text-pink-400" /> 所持チケット召喚
+          </h3>
+          <span className="text-[10px] text-slate-400 font-bold">真珠不要で召喚可能！</span>
+        </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <div className="bg-slate-950 p-2 rounded-2xl border border-slate-800 text-center">
-            <span className="text-[10px] text-slate-400">通常召喚券</span>
-            <p className="text-xs font-black text-white">{tickets.normalTicket || 0} 枚</p>
+          {/* Normal Ticket */}
+          <div className="bg-slate-950 p-2.5 rounded-2xl border border-slate-800 flex flex-col justify-between text-center gap-2">
+            <div>
+              <span className="text-[10px] text-slate-400">通常召喚券</span>
+              <p className="text-sm font-black text-white">{tickets.normalTicket || 0} <span className="text-[10px] font-normal">枚</span></p>
+            </div>
+            <div className="flex flex-col gap-1">
+              <button
+                disabled={isPullingAnimation || (tickets.normalTicket || 0) < 1}
+                onClick={() => handlePull(1, 'ticket_normal')}
+                className="w-full py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 text-white text-[10px] font-black transition-all cursor-pointer"
+              >
+                1回引く
+              </button>
+              {(tickets.normalTicket || 0) >= 10 && (
+                <button
+                  disabled={isPullingAnimation}
+                  onClick={() => handlePull(10, 'ticket_normal')}
+                  className="w-full py-1 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-[9px] font-black transition-all cursor-pointer"
+                >
+                  10連引く
+                </button>
+              )}
+            </div>
           </div>
-          <div className="bg-slate-950 p-2 rounded-2xl border border-purple-500/40 text-center">
-            <span className="text-[10px] text-purple-300">SR確定券</span>
-            <p className="text-xs font-black text-purple-300">{tickets.srTicket || 0} 枚</p>
+
+          {/* SR Ticket */}
+          <div className="bg-slate-950 p-2.5 rounded-2xl border border-purple-500/40 flex flex-col justify-between text-center gap-2">
+            <div>
+              <span className="text-[10px] text-purple-300">SR確定券</span>
+              <p className="text-sm font-black text-purple-300">{tickets.srTicket || 0} <span className="text-[10px] font-normal">枚</span></p>
+            </div>
+            <button
+              disabled={isPullingAnimation || (tickets.srTicket || 0) < 1}
+              onClick={() => handlePull(1, 'ticket_sr')}
+              className="w-full py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:bg-slate-800 text-white text-[10px] font-black transition-all cursor-pointer shadow-md"
+            >
+              1回引く
+            </button>
           </div>
-          <div className="bg-slate-950 p-2 rounded-2xl border border-amber-500/40 text-center">
-            <span className="text-[10px] text-amber-300">EX確定券</span>
-            <p className="text-xs font-black text-amber-300">{tickets.exTicket || 0} 枚</p>
+
+          {/* EX Ticket */}
+          <div className="bg-slate-950 p-2.5 rounded-2xl border border-amber-500/40 flex flex-col justify-between text-center gap-2">
+            <div>
+              <span className="text-[10px] text-amber-300">EX確定券</span>
+              <p className="text-sm font-black text-amber-300">{tickets.exTicket || 0} <span className="text-[10px] font-normal">枚</span></p>
+            </div>
+            <button
+              disabled={isPullingAnimation || (tickets.exTicket || 0) < 1}
+              onClick={() => handlePull(1, 'ticket_ex')}
+              className="w-full py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 disabled:bg-slate-800 text-slate-950 text-[10px] font-black transition-all cursor-pointer shadow-md"
+            >
+              1回引く
+            </button>
           </div>
         </div>
       </div>
@@ -260,7 +307,8 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
             <div className="grid grid-cols-2 gap-2 max-h-72 overflow-y-auto p-1">
               {pullResultsModal.map((item, idx) => {
                 if (item.type === 'creature') {
-                  const base = CREATURE_DATABASE[item.itemId];
+                  const base = item.creature || (item.itemId ? CREATURE_DATABASE[item.itemId] : null);
+                  const baseId = item.creature?.id || item.itemId || 'tuna_recruit';
                   const hab = base?.habitat || 'sea';
                   const habConfig = HABITAT_CONFIG[hab];
 
@@ -273,25 +321,35 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
                         {habConfig.symbol}
                       </span>
                       <span className="absolute top-1 right-1 text-[9px] font-black text-amber-400">
-                        {base?.rarity}
+                        {base?.rarity || 'C'}
                       </span>
-                      <CreatureAvatar baseId={item.itemId} size={48} />
+                      <CreatureAvatar baseId={baseId} size={48} />
                       <span className="text-xs font-bold text-slate-200 mt-1 truncate w-full">
-                        {base?.name}
+                        {base?.name || '新生物'}
                       </span>
+                      {item.isNew && (
+                        <span className="text-[9px] font-black text-amber-400 bg-amber-950/80 px-1.5 py-0.5 rounded-full mt-0.5">
+                          NEW!
+                        </span>
+                      )}
                     </div>
                   );
                 } else {
-                  const food = FOOD_DATABASE[item.itemId];
+                  const food = item.food || (item.itemId ? FOOD_DATABASE[item.itemId] : null);
                   return (
                     <div
                       key={idx}
                       className="bg-slate-950 border border-slate-800 p-2.5 rounded-2xl flex flex-col items-center text-center"
                     >
-                      <span className="text-2xl">{food?.iconSymbol}</span>
+                      <span className="text-2xl">{food?.iconSymbol || '🍖'}</span>
                       <span className="text-xs font-bold text-slate-200 mt-1 truncate w-full">
-                        {food?.name} ×{item.amount || 1}
+                        {food?.name || 'エサ'} ×{item.foodAmount || 1}
                       </span>
+                      {item.isNew && (
+                        <span className="text-[9px] font-black text-emerald-400 bg-emerald-950/80 px-1.5 py-0.5 rounded-full mt-0.5">
+                          NEW!
+                        </span>
+                      )}
                     </div>
                   );
                 }
@@ -300,7 +358,7 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
 
             <button
               onClick={() => setPullResultsModal(null)}
-              className="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow-md"
+              className="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow-md cursor-pointer"
             >
               確認して閉じる
             </button>
@@ -329,7 +387,7 @@ export const GachaScreen: React.FC<Props> = ({ playerState, onExecuteGacha }) =>
             </div>
             <button
               onClick={() => setShowRatesModal(false)}
-              className="w-full py-2 rounded-2xl bg-slate-800 text-white font-bold text-xs"
+              className="w-full py-2 rounded-2xl bg-slate-800 text-white font-bold text-xs cursor-pointer"
             >
               閉じる
             </button>

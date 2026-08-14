@@ -36,7 +36,7 @@ export const CodexScreen: React.FC<Props> = ({ playerState }) => {
       {/* Title Header */}
       <div className="bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-700 text-white p-4 rounded-3xl shadow-lg border border-sky-300/30">
         <h2 className="text-lg font-black flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-sky-200" /> アニマルズ・ロワイヤル大図鑑
+          <BookOpen className="w-5 h-5 text-sky-200" /> シーフードロワイヤル大図鑑
         </h2>
         <p className="text-xs text-blue-100 mt-1">
           図鑑完成度: <b className="text-amber-300 text-sm">{creatureCompletionRate}%</b> ({discoveredCreatureIds.length} / {allCreatures.length} 種発見)
@@ -191,8 +191,8 @@ export const CodexScreen: React.FC<Props> = ({ playerState }) => {
                   <>
                     <span className="text-3xl mb-1">{food.iconSymbol}</span>
                     <h3 className="text-xs font-black text-slate-200">{food.name}</h3>
-                    <p className="text-[10px] text-slate-400 mt-1">獲得経験値: +{food.expGiven}</p>
-                    <p className="text-[10px] text-pink-400">なつき度: +{food.affectionBonus}</p>
+                    <p className="text-[10px] text-slate-400 mt-1">獲得経験値: +{food.expValue}</p>
+                    <p className="text-[10px] text-sky-400">培養時間: {food.baseCultivateTime}秒</p>
                   </>
                 ) : (
                   <div className="py-4 flex flex-col items-center">

@@ -282,60 +282,43 @@ export const HomeScreen: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Special Facilities (転生 & バフ機能) */}
+      {/* Special Facilities (転生 & 遠征) */}
       <div className="bg-gradient-to-br from-slate-900 via-sky-950 to-indigo-950 p-4 rounded-3xl border border-sky-500/40 text-white shadow-lg space-y-3">
         <div className="flex items-center justify-between border-b border-sky-500/30 pb-2">
           <div className="flex items-center gap-1.5">
             <span className="p-1.5 bg-sky-900 rounded-xl text-base">✨</span>
-            <h3 className="text-sm font-black text-sky-200">特殊施設 & 限界突破</h3>
+            <h3 className="text-sm font-black text-sky-200">特殊施設</h3>
           </div>
           <span className="text-[10px] font-extrabold bg-sky-900 text-sky-200 px-2 py-0.5 rounded-full border border-sky-700">
-            特別強化中
+            限界突破 & 探索
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-3">
           <button
             onClick={() => onOpenModal('rebirth')}
-            className="p-3.5 rounded-2xl bg-gradient-to-br from-sky-900 to-indigo-900 border border-sky-400/50 hover:border-sky-300 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow-md group"
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-900 to-slate-900 border border-indigo-500/40 hover:border-indigo-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow-md cursor-pointer group"
           >
-            <span className="text-2xl mb-1 group-hover:scale-110 transition-transform">♻️</span>
-            <span className="text-xs font-black text-sky-100">限界突破 転生オーバーリバース</span>
-            <span className="text-[10px] text-sky-300 mt-0.5">Lv.50以上でステータス上限突破</span>
+            <span className="text-3xl mb-1 group-hover:scale-110 transition-transform">♻️</span>
+            <span className="text-xs font-black text-indigo-100">転生突破</span>
+            <span className="text-[10px] text-indigo-300 mt-0.5">Lv.50以上でステータス上限突破</span>
           </button>
 
           <button
-            onClick={() => onNavigateTab('feed')}
-            className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-900 to-orange-900 border border-amber-400/50 hover:border-amber-300 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow-md group"
+            onClick={() => onOpenModal('expedition')}
+            className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-900 to-teal-950 border border-emerald-500/40 hover:border-emerald-400 flex flex-col items-center justify-center text-center transition-all active:scale-95 shadow-md cursor-pointer group"
           >
-            <span className="text-2xl mb-1 group-hover:scale-110 transition-transform">🧪</span>
-            <span className="text-xs font-black text-amber-100">バフ強化 & 覚醒進化</span>
-            <span className="text-[10px] text-amber-300 mt-0.5">大好物バフ＋第二形態への覚醒</span>
+            <span className="text-3xl mb-1 group-hover:scale-110 transition-transform">⛵</span>
+            <span className="text-xs font-black text-emerald-100">遠征探索</span>
+            <span className="text-[10px] text-emerald-300 mt-0.5">生物を派遣して宝箱や真珠を獲得</span>
           </button>
         </div>
-
-        {/* Endless Colosseum Banner */}
-        <button
-          onClick={() => onNavigateTab('battle')}
-          className="w-full mt-2 p-3 rounded-2xl bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 border border-amber-300/50 hover:border-amber-200 text-white flex items-center justify-between transition-all active:scale-95 shadow-lg group"
-        >
-          <div className="flex items-center gap-2 text-left">
-            <span className="text-2xl group-hover:scale-110 transition-transform">🏆</span>
-            <div>
-              <p className="text-xs font-black text-white">エンドレスコロシアム (WAVE連続生還戦)</p>
-              <p className="text-[10px] text-amber-100">敵を倒すと次々代わりの敵が出現！極限生還へ挑め！</p>
-            </div>
-          </div>
-          <span className="text-xs font-black bg-amber-400 text-slate-950 px-2.5 py-1 rounded-xl shadow">
-            出撃
-          </span>
-        </button>
       </div>
 
       {/* All Owned Creatures List */}
       <div className="space-y-2">
         <h3 className="text-base font-black text-slate-800 flex items-center justify-between">
-          <span>所持海洋生物 ({playerState.inventory.length})</span>
+          <span>所持生物 (海・陸・空) ({playerState.inventory.length})</span>
           <span className="text-xs font-normal text-slate-500">タップで詳細設定</span>
         </h3>
 

@@ -33,8 +33,8 @@ export const HeaderBar: React.FC<Props> = ({
         {/* Title & Level */}
         <div className="flex items-center gap-1.5">
           <div className="flex flex-col">
-            <span className="text-[9px] tracking-wider text-sky-400 font-black uppercase">Seafood Royale v2.0</span>
-            <span className="text-xs font-black text-white leading-tight">シーフードロワイヤル</span>
+            <span className="text-[9px] tracking-wider text-sky-400 font-black uppercase">Animals Royale</span>
+            <span className="text-xs font-black text-white leading-tight">アニマルズ・ロワイヤル</span>
           </div>
         </div>
 

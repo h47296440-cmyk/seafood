@@ -1,6 +1,6 @@
 {
-  "name": "シーフードロワイヤル",
-  "description": "海・陸・空の生物を育成・合体進化させて挑むアニマルズ・ロワイヤル！マリオ風ワールドステージマップ、三すくみ相性バトル、ガチャ・培養所・図鑑完全搭載！",
+  "name": "アニマルズ・ロワイヤル",
+  "description": "海・陸・空の全生物を育成・合体進化させて挑むアニマルズ・ロワイヤル！マリオ風ワールドステージマップ、三すくみ相性バトル、ガチャ・培養所・図鑑完全搭載！",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
