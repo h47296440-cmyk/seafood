@@ -1,61 +1,85 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
     <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a" />
-      <stop offset="50%" stop-color="#0369a1" />
-      <stop offset="100%" stop-color="#0284c7" />
+      <stop offset="0%" stop-color="#090d16" />
+      <stop offset="35%" stop-color="#1e1b4b" />
+      <stop offset="70%" stop-color="#0c4a6e" />
+      <stop offset="100%" stop-color="#064e3b" />
     </linearGradient>
-    <linearGradient id="fishGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fbbf24" />
-      <stop offset="50%" stop-color="#f97316" />
-      <stop offset="100%" stop-color="#ef4444" />
-    </linearGradient>
-    <linearGradient id="crownGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#fef08a" />
-      <stop offset="100%" stop-color="#eab308" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="wingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+    <linearGradient id="maneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#dc2626" />
     </linearGradient>
     <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feGaussianBlur stdDeviation="6" result="blur" />
       <feComposite in="SourceGraphic" in2="blur" operator="over" />
     </filter>
   </defs>
-  
-  <!-- Rounded Squircle BG -->
-  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" />
-  
-  <!-- Bubble Accents -->
-  <circle cx="100" cy="120" r="18" fill="#38bdf8" opacity="0.4" />
-  <circle cx="140" cy="80" r="10" fill="#38bdf8" opacity="0.3" />
-  <circle cx="410" cy="380" r="22" fill="#38bdf8" opacity="0.35" />
-  <circle cx="370" cy="420" r="12" fill="#38bdf8" opacity="0.25" />
 
-  <!-- Crown on Top -->
-  <path d="M 200 130 L 225 180 L 256 145 L 287 180 L 312 130 L 305 200 L 207 200 Z" fill="url(#crownGrad)" filter="url(#glow)" />
-  <circle cx="200" cy="125" r="7" fill="#ef4444" />
-  <circle cx="256" cy="140" r="8" fill="#3b82f6" />
-  <circle cx="312" cy="125" r="7" fill="#10b981" />
+  <!-- Rounded App Icon Background (Cosmic Triangle Realm) -->
+  <rect width="512" height="512" rx="128" fill="url(#bgGrad)" stroke="#38bdf8" stroke-width="6" />
 
-  <!-- King Fish Body -->
+  <!-- Tri-Element Orbit Ring (Sky 🦅, Land 🐾, Sea 🌊) -->
+  <circle cx="256" cy="265" r="170" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="4" stroke-dasharray="10 8" />
+
+  <!-- Sky Wings (Left & Right) -->
   <g filter="url(#glow)">
-    <!-- Tail Fin -->
-    <path d="M 120 280 C 70 200 60 360 120 280" fill="url(#fishGrad)" />
-    <path d="M 110 280 L 50 200 C 70 280 70 280 50 360 Z" fill="url(#fishGrad)" />
+    <path d="M 180 230 C 90 160 40 210 70 290 C 110 270 140 250 180 230 Z" fill="url(#wingGrad)" opacity="0.9" />
+    <path d="M 332 230 C 422 160 472 210 442 290 C 402 270 372 250 332 230 Z" fill="url(#wingGrad)" opacity="0.9" />
+  </g>
 
-    <!-- Main Body -->
-    <path d="M 120 280 C 180 160 380 180 440 280 C 380 380 180 400 120 280 Z" fill="url(#fishGrad)" />
+  <!-- Sea Wave Tail Base -->
+  <path d="M 160 380 Q 256 460 352 380 Q 256 410 160 380 Z" fill="#0284c7" filter="url(#glow)" />
+  <path d="M 200 400 Q 256 470 312 400 Z" fill="#38bdf8" />
 
-    <!-- Belly Accent -->
-    <path d="M 170 300 C 230 360 350 350 410 285 C 340 370 210 370 170 300 Z" fill="#fef08a" opacity="0.8" />
+  <!-- Land Lion Mane & Apex Center -->
+  <circle cx="256" cy="275" r="95" fill="url(#maneGrad)" filter="url(#glow)" />
+  <circle cx="256" cy="275" r="75" fill="#fde047" />
 
-    <!-- Eye -->
-    <circle cx="370" cy="250" r="24" fill="#ffffff" />
-    <circle cx="378" cy="248" r="14" fill="#0f172a" />
-    <circle cx="382" cy="244" r="5" fill="#ffffff" />
+  <!-- Lion Face & Apex Beast Features -->
+  <!-- Ears -->
+  <circle cx="205" cy="205" r="22" fill="#ea580c" />
+  <circle cx="205" cy="205" r="12" fill="#fef08a" />
+  <circle cx="307" cy="205" r="22" fill="#ea580c" />
+  <circle cx="307" cy="205" r="12" fill="#fef08a" />
 
-    <!-- Smile -->
-    <path d="M 400 290 Q 380 310 360 295" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round" />
+  <!-- Eyes with Sparkle -->
+  <circle cx="225" cy="265" r="14" fill="#0f172a" />
+  <circle cx="228" cy="261" r="5" fill="#ffffff" />
+  <circle cx="287" cy="265" r="14" fill="#0f172a" />
+  <circle cx="284" cy="261" r="5" fill="#ffffff" />
 
-    <!-- Pectoral Fin -->
-    <path d="M 260 290 Q 210 330 270 340 Q 290 310 260 290 Z" fill="#f97316" stroke="#fef08a" stroke-width="3" />
+  <!-- Beast Snout & Whiskers -->
+  <polygon points="256,285 244,275 268,275" fill="#0f172a" />
+  <path d="M 256 285 Q 242 298 235 292 M 256 285 Q 270 298 277 292" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Golden Apex Crown -->
+  <g filter="url(#glow)">
+    <path d="M 185 155 L 215 205 L 256 165 L 297 205 L 327 155 L 320 220 L 192 220 Z" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="2" />
+    <circle cx="185" cy="150" r="9" fill="#ef4444" />
+    <circle cx="256" cy="160" r="11" fill="#38bdf8" />
+    <circle cx="327" cy="150" r="9" fill="#10b981" />
+  </g>
+
+  <!-- Habitat 3 Badges at Bottom Corners -->
+  <g>
+    <!-- Sky -->
+    <circle cx="100" cy="400" r="26" fill="#1e1b4b" stroke="#818cf8" stroke-width="3" />
+    <text x="100" y="408" font-size="22" text-anchor="middle" fill="#ffffff">🦅</text>
+    <!-- Land -->
+    <circle cx="256" cy="445" r="26" fill="#451a03" stroke="#f59e0b" stroke-width="3" />
+    <text x="256" y="453" font-size="22" text-anchor="middle" fill="#ffffff">🐾</text>
+    <!-- Sea -->
+    <circle cx="412" cy="400" r="26" fill="#082f49" stroke="#38bdf8" stroke-width="3" />
+    <text x="412" y="408" font-size="22" text-anchor="middle" fill="#ffffff">🌊</text>
   </g>
 </svg>

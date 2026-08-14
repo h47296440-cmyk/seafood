@@ -2,6 +2,8 @@ export type Rarity = 'C' | 'R' | 'SR' | 'UR' | 'SSR' | 'EX';
 
 export type ElementType = 'water' | 'electric' | 'flame' | 'poison' | 'dark' | 'cosmic';
 
+export type HabitatType = 'sea' | 'land' | 'sky'; // 海・陸・空（三すくみ: 空 > 陸 > 海 > 空）
+
 export interface SpecialTrait {
   id: string;
   name: string;        // e.g., "深海の威圧"
@@ -58,6 +60,7 @@ export interface BaseCreature {
   title: string;
   rarity: Rarity;
   element: ElementType;
+  habitat?: HabitatType; // 'sea' | 'land' | 'sky'
   baseHp: number;
   baseAtk: number;
   baseDef: number;

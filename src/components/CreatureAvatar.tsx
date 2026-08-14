@@ -59,330 +59,362 @@ export const CreatureAvatar: React.FC<Props> = ({
 
   const renderSvgBody = () => {
     switch (svgType) {
+      // ----------------- 海 (Sea) -----------------
       case 'tuna':
       case 'tuna_recruit':
         return (
           <g>
-            {/* Tuna fish body */}
-            <path
-              d="M15,50 C30,20 70,20 85,50 C70,80 30,80 15,50 Z"
-              fill={colors.main}
-              stroke="#1e3a8a"
-              strokeWidth="2.5"
-            />
-            {/* Tail */}
+            <path d="M15,50 C30,20 70,20 85,50 C70,80 30,80 15,50 Z" fill={colors.main} stroke="#1e3a8a" strokeWidth="2.5" />
             <path d="M15,50 L2,35 L8,50 L2,65 Z" fill="#2563eb" stroke="#1e3a8a" strokeWidth="2" />
-            {/* Fin */}
             <path d="M50,23 Q58,10 65,22 Z" fill="#93c5fd" />
-            {/* Eye */}
             <circle cx="72" cy="42" r="6" fill="#ffffff" />
             <circle cx="74" cy="42" r="3" fill="#000000" />
-            {/* Cute mouth */}
             <path d="M82,50 Q85,52 82,55" fill="none" stroke="#1e3a8a" strokeWidth="2" strokeLinecap="round" />
-            {/* Gills */}
             <path d="M62,40 Q60,50 62,60" fill="none" stroke="#1d4ed8" strokeWidth="2" />
-          </g>
-        );
-
-      case 'tuna_knight':
-        return (
-          <g>
-            {/* Armor Tuna */}
-            <path
-              d="M15,50 C30,18 70,18 85,50 C70,82 30,82 15,50 Z"
-              fill="#2563eb"
-              stroke="#0f172a"
-              strokeWidth="3"
-            />
-            {/* Knight Helmet */}
-            <path d="M60,25 C75,25 85,35 85,50 C75,50 65,45 60,25 Z" fill="#94a3b8" stroke="#334155" strokeWidth="2" />
-            <path d="M72,32 L82,32 L82,38 L72,38 Z" fill="#0284c7" />
-            {/* Sword */}
-            <path d="M45,15 L75,10 L70,22 Z" fill="#cbd5e1" stroke="#334155" strokeWidth="1.5" />
-            {/* Tail */}
-            <path d="M15,50 L2,30 L8,50 L2,70 Z" fill="#1d4ed8" stroke="#0f172a" strokeWidth="2" />
           </g>
         );
 
       case 'shrimp':
         return (
           <g>
-            {/* Curved Shrimp Body */}
-            <path
-              d="M20,60 Q35,25 65,30 Q80,35 75,55 Q60,75 35,70 Z"
-              fill="#f87171"
-              stroke="#991b1b"
-              strokeWidth="2.5"
-            />
-            {/* Boxing Gloves */}
+            <path d="M20,60 Q35,25 65,30 Q80,35 75,55 Q60,75 35,70 Z" fill="#f87171" stroke="#991b1b" strokeWidth="2.5" />
             <circle cx="80" cy="50" r="11" fill="#dc2626" stroke="#7f1d1d" strokeWidth="2" />
             <circle cx="70" cy="62" r="9" fill="#dc2626" stroke="#7f1d1d" strokeWidth="2" />
-            {/* Antennae */}
             <path d="M65,30 Q75,10 90,5" fill="none" stroke="#ef4444" strokeWidth="2" />
-            <path d="M65,30 Q80,15 95,15" fill="none" stroke="#ef4444" strokeWidth="2" />
-            {/* Eye */}
             <circle cx="62" cy="38" r="5" fill="#ffffff" />
             <circle cx="64" cy="38" r="2.5" fill="#000000" />
-          </g>
-        );
-
-      case 'shrimp_thunder':
-        return (
-          <g>
-            {/* Electric Prawn Boxer */}
-            <path
-              d="M20,60 Q35,20 65,25 Q80,30 75,50 Q60,70 35,65 Z"
-              fill="#eab308"
-              stroke="#854d0e"
-              strokeWidth="3"
-            />
-            {/* Thunder Gloves */}
-            <circle cx="82" cy="45" r="13" fill="#facc15" stroke="#a16207" strokeWidth="2.5" />
-            {/* Electric aura sparks */}
-            <path d="M82,32 L86,40 L80,42 L85,52" fill="none" stroke="#ffffff" strokeWidth="2" />
-            {/* Antennae Lightning */}
-            <path d="M65,25 L75,10 L70,8 L85,0" fill="none" stroke="#eab308" strokeWidth="2.5" />
-            {/* Eye */}
-            <circle cx="60" cy="32" r="5" fill="#ffffff" />
-            <circle cx="62" cy="32" r="2.5" fill="#000000" />
           </g>
         );
 
       case 'scallop':
         return (
           <g>
-            {/* Fan Shell */}
-            <path
-              d="M15,70 Q50,15 85,70 Q50,85 15,70 Z"
-              fill="#fef08a"
-              stroke="#a16207"
-              strokeWidth="2.5"
-            />
-            {/* Shell Ridges */}
-            <path d="M50,80 L25,45 M50,80 L38,30 M50,80 L50,22 M50,80 L62,30 M50,80 L75,45" stroke="#ca8a04" strokeWidth="1.5" />
-            {/* Peeking Pearl Eye */}
-            <circle cx="50" cy="55" r="10" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2" />
-            <circle cx="50" cy="55" r="4" fill="#0284c7" />
+            <path d="M50,85 C20,80 15,40 50,20 C85,40 80,80 50,85 Z" fill="#fde68a" stroke="#d97706" strokeWidth="2.5" />
+            <path d="M50,20 L50,85 M35,26 L42,83 M65,26 L58,83" stroke="#b45309" strokeWidth="2" />
+            <circle cx="42" cy="52" r="4" fill="#000000" />
+            <circle cx="58" cy="52" r="4" fill="#000000" />
+            <path d="M46,62 Q50,66 54,62" fill="none" stroke="#b45309" strokeWidth="2" />
           </g>
         );
 
       case 'puffer':
         return (
           <g>
-            {/* Round Puffer Body */}
-            <circle cx="50" cy="50" r="32" fill="#facc15" stroke="#713f12" strokeWidth="2.5" />
-            {/* Spikes */}
-            <path d="M20,30 L10,20 L28,38" fill="#ca8a04" stroke="#713f12" strokeWidth="1.5" />
-            <path d="M50,18 L50,4 L55,20" fill="#ca8a04" stroke="#713f12" strokeWidth="1.5" />
-            <path d="M80,30 L90,20 L72,38" fill="#ca8a04" stroke="#713f12" strokeWidth="1.5" />
-            <path d="M82,70 L94,80 L70,72" fill="#ca8a04" stroke="#713f12" strokeWidth="1.5" />
-            <path d="M18,70 L6,80 L30,72" fill="#ca8a04" stroke="#713f12" strokeWidth="1.5" />
-            {/* Angry Eyes */}
-            <circle cx="40" cy="42" r="6" fill="#ffffff" />
-            <circle cx="42" cy="42" r="3" fill="#000000" />
-            <circle cx="65" cy="42" r="6" fill="#ffffff" />
-            <circle cx="63" cy="42" r="3" fill="#000000" />
-            {/* Puffed Cheeks */}
-            <circle cx="30" cy="54" r="5" fill="#fef08a" opacity="0.6" />
-            <circle cx="75" cy="54" r="5" fill="#fef08a" opacity="0.6" />
+            <circle cx="50" cy="50" r="32" fill="#fbbf24" stroke="#d97706" strokeWidth="2.5" />
+            <path d="M18,50 L8,50 M50,18 L50,8 M82,50 L92,50 M50,82 L50,92 M27,27 L18,18 M73,27 L82,18 M27,73 L18,82 M73,73 L82,82" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="60" cy="42" r="7" fill="#ffffff" />
+            <circle cx="62" cy="42" r="3.5" fill="#000000" />
+            <circle cx="62" cy="56" r="4" fill="#f87171" opacity="0.6" />
+          </g>
+        );
+
+      case 'squid':
+      case 'octopus':
+        return (
+          <g>
+            <path d="M50,15 C30,15 28,45 35,60 C40,70 50,75 50,75 C50,75 60,70 65,60 C72,45 70,15 50,15 Z" fill="#c084fc" stroke="#7e22ce" strokeWidth="2.5" />
+            <path d="M38,68 Q30,85 25,90 M45,72 Q42,88 40,92 M55,72 Q58,88 60,92 M62,68 Q70,85 75,90" fill="none" stroke="#7e22ce" strokeWidth="3" strokeLinecap="round" />
+            <circle cx="42" cy="45" r="5" fill="#ffffff" />
+            <circle cx="43" cy="45" r="2.5" fill="#000000" />
+            <circle cx="58" cy="45" r="5" fill="#ffffff" />
+            <circle cx="57" cy="45" r="2.5" fill="#000000" />
           </g>
         );
 
       case 'eel':
         return (
           <g>
-            {/* S-curve Eel Body */}
-            <path
-              d="M10,75 C25,40 40,80 60,35 C70,15 85,25 90,40"
-              fill="none"
-              stroke="#eab308"
-              strokeWidth="14"
-              strokeLinecap="round"
-            />
-            {/* Inner Belly */}
-            <path
-              d="M10,75 C25,40 40,80 60,35 C70,15 85,25 90,40"
-              fill="none"
-              stroke="#fef08a"
-              strokeWidth="6"
-              strokeLinecap="round"
-            />
-            {/* Head Eye */}
-            <circle cx="86" cy="38" r="4" fill="#000000" />
-            <circle cx="87" cy="37" r="1.5" fill="#ffffff" />
-            {/* Electric Zigzags */}
-            <path d="M25,50 L30,42 L26,40 L32,30" fill="none" stroke="#38bdf8" strokeWidth="2" />
-          </g>
-        );
-
-      case 'squid':
-        return (
-          <g>
-            {/* Triangular Squid Head */}
-            <path d="M50,10 L80,55 L20,55 Z" fill="#c084fc" stroke="#581c87" strokeWidth="2.5" />
-            {/* Mantle fins */}
-            <path d="M50,10 L90,30 L80,55 Z" fill="#a855f7" />
-            <path d="M50,10 L10,30 L20,55 Z" fill="#a855f7" />
-            {/* Tentacles */}
-            <path d="M25,55 C20,75 25,90 30,95" fill="none" stroke="#9333ea" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M40,55 C38,75 42,90 45,95" fill="none" stroke="#9333ea" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M60,55 C58,75 62,90 65,95" fill="none" stroke="#9333ea" strokeWidth="3.5" strokeLinecap="round" />
-            <path d="M75,55 C80,75 75,90 70,95" fill="none" stroke="#9333ea" strokeWidth="3.5" strokeLinecap="round" />
-            {/* Glowing Ninja Eyes */}
-            <ellipse cx="40" cy="45" rx="5" ry="3" fill="#facc15" />
-            <ellipse cx="60" cy="45" rx="5" ry="3" fill="#facc15" />
-          </g>
-        );
-
-      case 'kraken':
-        return (
-          <g>
-            {/* Poison Kraken */}
-            <circle cx="50" cy="35" r="28" fill="#581c87" stroke="#1e1b4b" strokeWidth="3" />
-            {/* Big Evil Eye */}
-            <circle cx="50" cy="35" r="12" fill="#a855f7" />
-            <circle cx="50" cy="35" r="5" fill="#facc15" />
-            <circle cx="50" cy="35" r="2" fill="#000000" />
-            {/* Wavy Poison Tentacles */}
-            <path d="M15,45 C-5,65 10,85 20,95" fill="none" stroke="#c084fc" strokeWidth="6" strokeLinecap="round" />
-            <path d="M35,55 C25,75 35,90 40,98" fill="none" stroke="#a855f7" strokeWidth="6" strokeLinecap="round" />
-            <path d="M65,55 C75,75 65,90 60,98" fill="none" stroke="#a855f7" strokeWidth="6" strokeLinecap="round" />
-            <path d="M85,45 C105,65 90,85 80,95" fill="none" stroke="#c084fc" strokeWidth="6" strokeLinecap="round" />
+            <path d="M20,70 Q40,30 60,60 T90,40" fill="none" stroke={colors.main} strokeWidth="16" strokeLinecap="round" />
+            <path d="M20,70 Q40,30 60,60 T90,40" fill="none" stroke="#ffffff" strokeWidth="4" strokeLinecap="round" opacity="0.4" />
+            <circle cx="86" cy="38" r="4" fill="#ffffff" />
+            <circle cx="87" cy="38" r="2" fill="#000000" />
           </g>
         );
 
       case 'crab':
-      case 'crab_magma':
         return (
           <g>
-            {/* Crab Shell */}
-            <path
-              d="M25,40 C25,25 75,25 75,40 C80,65 20,65 25,40 Z"
-              fill={svgType === 'crab_magma' ? '#ef4444' : '#f97316'}
-              stroke="#7c2d12"
-              strokeWidth="2.5"
-            />
-            {/* Big Claws */}
-            <path d="M15,35 Q0,20 10,10 Q25,15 22,32 Z" fill="#dc2626" stroke="#7c2d12" strokeWidth="2" />
-            <path d="M85,35 Q100,20 90,10 Q75,15 78,32 Z" fill="#dc2626" stroke="#7c2d12" strokeWidth="2" />
-            {/* Stalk Eyes */}
-            <path d="M35,28 L35,18" stroke="#7c2d12" strokeWidth="3" />
-            <circle cx="35" cy="16" r="4" fill="#ffffff" />
-            <circle cx="35" cy="16" r="2" fill="#000000" />
-            <path d="M65,28 L65,18" stroke="#7c2d12" strokeWidth="3" />
-            <circle cx="65" cy="16" r="4" fill="#ffffff" />
-            <circle cx="65" cy="16" r="2" fill="#000000" />
-            {/* Crab Legs */}
-            <path d="M20,55 L5,65 M20,60 L8,75 M80,55 L95,65 M80,60 L92,75" stroke="#b45309" strokeWidth="3" strokeLinecap="round" />
+            <ellipse cx="50" cy="55" rx="26" ry="18" fill="#ef4444" stroke="#991b1b" strokeWidth="2.5" />
+            <path d="M28,45 Q15,30 18,18 Q30,22 32,35 Z M72,45 Q85,30 82,18 Q70,22 68,35 Z" fill="#dc2626" stroke="#991b1b" strokeWidth="2" />
+            <circle cx="42" cy="48" r="4" fill="#ffffff" />
+            <circle cx="43" cy="48" r="2" fill="#000000" />
+            <circle cx="58" cy="48" r="4" fill="#ffffff" />
+            <circle cx="57" cy="48" r="2" fill="#000000" />
           </g>
         );
 
-      case 'angler':
+      case 'shark':
         return (
           <g>
-            {/* Angler body */}
-            <circle cx="45" cy="52" r="28" fill="#334155" stroke="#0f172a" strokeWidth="2.5" />
-            {/* Lure stalk & glowing ball */}
-            <path d="M30,28 C20,10 50,0 68,12" fill="none" stroke="#64748b" strokeWidth="2.5" />
-            <circle cx="70" cy="14" r="8" fill="#fde047" stroke="#eab308" strokeWidth="2" />
-            {/* Scary Sharp Teeth Mouth */}
-            <path d="M45,52 L70,45 L45,70 Z" fill="#0284c7" />
-            <path d="M48,50 L53,58 L58,50 L63,58 L68,52" fill="none" stroke="#ffffff" strokeWidth="2" />
-            {/* Glow eye */}
-            <circle cx="30" cy="42" r="5" fill="#38bdf8" />
+            <path d="M10,55 C30,30 70,30 90,50 C70,75 30,75 10,55 Z" fill="#64748b" stroke="#1e293b" strokeWidth="2.5" />
+            <path d="M45,34 L52,15 L62,34 Z" fill="#475569" stroke="#1e293b" strokeWidth="2" />
+            <path d="M10,55 L2,35 L8,55 L2,75 Z" fill="#475569" stroke="#1e293b" strokeWidth="2" />
+            <circle cx="78" cy="46" r="4" fill="#ffffff" />
+            <circle cx="79" cy="46" r="2" fill="#ef4444" />
+            <path d="M72,56 L76,60 L80,56" fill="none" stroke="#ffffff" strokeWidth="2" />
           </g>
         );
 
-      case 'mecha_shark':
-        return (
-          <g>
-            {/* Armor Shark */}
-            <path
-              d="M10,50 C30,15 80,20 95,50 C80,80 30,85 10,50 Z"
-              fill="#64748b"
-              stroke="#0f172a"
-              strokeWidth="3"
-            />
-            {/* Cyber Visor */}
-            <path d="M70,38 L92,46 L75,52 Z" fill="#ef4444" />
-            {/* Dorsal Fin Weapon Cannon */}
-            <path d="M40,25 L55,5 L65,22 Z" fill="#475569" stroke="#0f172a" strokeWidth="2" />
-            <circle cx="60" cy="12" r="3" fill="#38bdf8" />
-            {/* Mechanical Gills */}
-            <line x1="55" y1="42" x2="55" y2="58" stroke="#38bdf8" strokeWidth="2.5" />
-            <line x1="48" y1="42" x2="48" y2="58" stroke="#38bdf8" strokeWidth="2.5" />
-            <line x1="41" y1="42" x2="41" y2="58" stroke="#38bdf8" strokeWidth="2.5" />
-          </g>
-        );
-
-      case 'oarfish':
-        return (
-          <g>
-            {/* Long Ribbon Body */}
-            <path
-              d="M10,65 Q30,25 50,65 Q70,25 90,40"
-              fill="none"
-              stroke="#f472b6"
-              strokeWidth="12"
-              strokeLinecap="round"
-            />
-            {/* Red Crest on Head */}
-            <path d="M85,30 Q92,10 98,5 Q90,25 85,30 Z" fill="#ef4444" stroke="#991b1b" strokeWidth="1.5" />
-            {/* Stars spark */}
-            <circle cx="90" cy="40" r="3" fill="#ffffff" />
-            <circle cx="50" cy="30" r="2" fill="#ffffff" />
-            <circle cx="20" cy="40" r="2" fill="#ffffff" />
-          </g>
-        );
-
-      case 'salmon_dragon':
-        return (
-          <g>
-            {/* Flaming Dragon Salmon */}
-            <path
-              d="M15,50 C35,15 75,15 90,50 C75,85 35,85 15,50 Z"
-              fill="#dc2626"
-              stroke="#7f1d1d"
-              strokeWidth="3"
-            />
-            {/* Horns */}
-            <path d="M70,20 L80,2 L72,25 Z" fill="#facc15" />
-            <path d="M60,18 L68,5 L63,22 Z" fill="#facc15" />
-            {/* Flame Breath */}
-            <path d="M88,52 Q98,50 94,62 Q85,58 88,52 Z" fill="#f97316" />
-            {/* Fierce Eye */}
-            <polygon points="72,38 82,42 75,46" fill="#facc15" />
-          </g>
-        );
-
+      case 'whale':
       case 'god_whale':
+        return (
+          <g>
+            <ellipse cx="50" cy="50" rx="36" ry="24" fill="#0284c7" stroke="#075985" strokeWidth="2.5" />
+            <path d="M18,50 L4,35 L10,50 L4,65 Z" fill="#0369a1" stroke="#075985" strokeWidth="2" />
+            <path d="M50,26 Q50,10 42,12 Q50,8 58,12 Z" fill="#38bdf8" />
+            <circle cx="72" cy="45" r="5" fill="#ffffff" />
+            <circle cx="74" cy="45" r="2.5" fill="#000000" />
+          </g>
+        );
+
+      case 'kraken':
+      case 'kraken_god':
+        return (
+          <g>
+            <path d="M50,10 C25,10 20,40 30,60 C40,75 60,75 70,60 C80,40 75,10 50,10 Z" fill="#581c87" stroke="#3b0764" strokeWidth="2.5" />
+            <path d="M25,65 Q10,85 5,95 M35,70 Q25,90 22,96 M65,70 Q75,90 78,96 M75,65 Q90,85 95,95" fill="none" stroke="#7e22ce" strokeWidth="4" strokeLinecap="round" />
+            <circle cx="40" cy="40" r="7" fill="#ef4444" />
+            <circle cx="40" cy="40" r="3" fill="#000000" />
+            <circle cx="60" cy="40" r="7" fill="#ef4444" />
+            <circle cx="60" cy="40" r="3" fill="#000000" />
+          </g>
+        );
+
       case 'leviathan':
         return (
           <g>
-            {/* Massive Whale Silhouette */}
-            <path
-              d="M10,55 C20,20 80,15 95,50 C85,75 40,85 10,55 Z"
-              fill={svgType === 'god_whale' ? '#0284c7' : '#312e81'}
-              stroke={svgType === 'god_whale' ? '#38bdf8' : '#a855f7'}
-              strokeWidth="3.5"
-            />
-            {/* Crown or Horn */}
-            <polygon points="75,20 82,5 88,20 95,12 90,28" fill="#facc15" stroke="#b45309" strokeWidth="1.5" />
-            {/* Glowing Rune Lines */}
-            <path d="M35,50 Q55,40 75,52" fill="none" stroke="#f0f9ff" strokeWidth="2.5" strokeDasharray="3 3" />
-            {/* Divine Eye */}
-            <circle cx="80" cy="40" r="6" fill="#ffffff" />
-            <circle cx="82" cy="40" r="3" fill={svgType === 'god_whale' ? '#0284c7' : '#9333ea'} />
+            <path d="M15,75 Q40,15 65,65 T95,30" fill="none" stroke="#0284c7" strokeWidth="18" strokeLinecap="round" />
+            <path d="M15,75 Q40,15 65,65 T95,30" fill="none" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
+            <path d="M85,15 L95,30 L80,35 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="2" />
+            <circle cx="88" cy="28" r="4" fill="#ffffff" />
+            <circle cx="89" cy="28" r="2" fill="#ef4444" />
+          </g>
+        );
+
+      // ----------------- 🐾 陸 (Land) -----------------
+      case 'lion':
+        return (
+          <g>
+            {/* Mane */}
+            <circle cx="50" cy="50" r="36" fill="#f59e0b" stroke="#b45309" strokeWidth="2.5" />
+            {/* Head */}
+            <circle cx="50" cy="52" r="24" fill="#fde68a" stroke="#d97706" strokeWidth="2" />
+            {/* Ears */}
+            <circle cx="34" cy="30" r="7" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5" />
+            <circle cx="66" cy="30" r="7" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5" />
+            {/* Eyes */}
+            <circle cx="42" cy="46" r="4" fill="#000000" />
+            <circle cx="58" cy="46" r="4" fill="#000000" />
+            {/* Nose & Mouth */}
+            <path d="M46,55 L54,55 L50,60 Z" fill="#78350f" />
+            <path d="M50,60 Q44,66 40,63 M50,60 Q56,66 60,63" fill="none" stroke="#78350f" strokeWidth="2" strokeLinecap="round" />
+          </g>
+        );
+
+      case 'panda':
+        return (
+          <g>
+            <circle cx="50" cy="50" r="28" fill="#f97316" stroke="#c2410c" strokeWidth="2.5" />
+            {/* Ears */}
+            <circle cx="30" cy="28" r="8" fill="#ffffff" stroke="#c2410c" strokeWidth="2" />
+            <circle cx="70" cy="28" r="8" fill="#ffffff" stroke="#c2410c" strokeWidth="2" />
+            {/* Eye Patches */}
+            <ellipse cx="40" cy="46" rx="6" ry="8" fill="#ffffff" />
+            <ellipse cx="60" cy="46" rx="6" ry="8" fill="#ffffff" />
+            <circle cx="41" cy="46" r="3" fill="#000000" />
+            <circle cx="59" cy="46" r="3" fill="#000000" />
+            {/* Snout */}
+            <circle cx="50" cy="56" r="3" fill="#000000" />
+          </g>
+        );
+
+      case 'zebra':
+        return (
+          <g>
+            <ellipse cx="50" cy="50" rx="26" ry="30" fill="#ffffff" stroke="#0f172a" strokeWidth="2.5" />
+            {/* Stripes */}
+            <path d="M30,35 L45,40 M28,50 L48,50 M32,65 L46,60 M70,35 L55,40 M72,50 L52,50 M68,65 L54,60" stroke="#0f172a" strokeWidth="3.5" strokeLinecap="round" />
+            <circle cx="38" cy="42" r="4" fill="#0f172a" />
+            <circle cx="62" cy="42" r="4" fill="#0f172a" />
+          </g>
+        );
+
+      case 'rabbit':
+        return (
+          <g>
+            {/* Long Ears */}
+            <path d="M38,40 C30,10 40,5 44,40 Z" fill="#fee2e2" stroke="#ef4444" strokeWidth="2" />
+            <path d="M62,40 C70,10 60,5 56,40 Z" fill="#fee2e2" stroke="#ef4444" strokeWidth="2" />
+            {/* Head */}
+            <circle cx="50" cy="58" r="24" fill="#ffffff" stroke="#e2e8f0" strokeWidth="2.5" />
+            <circle cx="42" cy="54" r="4" fill="#ef4444" />
+            <circle cx="58" cy="54" r="4" fill="#ef4444" />
+            <path d="M48,62 L52,62 L50,65 Z" fill="#f43f5e" />
+          </g>
+        );
+
+      case 'hyena':
+      case 'jaguar':
+      case 'wolf':
+        return (
+          <g>
+            <polygon points="50,20 25,45 35,75 65,75 75,45" fill={colors.main} stroke="#0f172a" strokeWidth="2.5" />
+            <polygon points="28,25 22,42 36,36" fill="#1e293b" />
+            <polygon points="72,25 78,42 64,36" fill="#1e293b" />
+            <circle cx="40" cy="48" r="4" fill="#fbbf24" />
+            <circle cx="40" cy="48" r="2" fill="#000000" />
+            <circle cx="60" cy="48" r="4" fill="#fbbf24" />
+            <circle cx="60" cy="48" r="2" fill="#000000" />
+            <polygon points="46,62 54,62 50,68" fill="#000000" />
+          </g>
+        );
+
+      case 'kangaroo':
+        return (
+          <g>
+            <ellipse cx="50" cy="55" rx="24" ry="28" fill="#d97706" stroke="#92400e" strokeWidth="2.5" />
+            <circle cx="80" cy="45" r="10" fill="#ef4444" stroke="#991b1b" strokeWidth="2" />
+            <circle cx="40" cy="44" r="4" fill="#000000" />
+            <circle cx="60" cy="44" r="4" fill="#000000" />
+          </g>
+        );
+
+      case 'gorilla':
+        return (
+          <g>
+            <ellipse cx="50" cy="50" rx="34" ry="32" fill="#334155" stroke="#0f172a" strokeWidth="3" />
+            <path d="M35,38 C35,30 45,30 50,38 C55,30 65,30 65,38 C65,55 35,55 35,38 Z" fill="#64748b" />
+            <circle cx="42" cy="42" r="3" fill="#000000" />
+            <circle cx="58" cy="42" r="3" fill="#000000" />
+            <circle cx="47" cy="48" r="2" fill="#000000" />
+            <circle cx="53" cy="48" r="2" fill="#000000" />
+          </g>
+        );
+
+      case 'bear':
+        return (
+          <g>
+            <circle cx="50" cy="52" r="30" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2.5" />
+            <circle cx="28" cy="30" r="9" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" />
+            <circle cx="72" cy="30" r="9" fill="#f8fafc" stroke="#94a3b8" strokeWidth="2" />
+            <circle cx="40" cy="46" r="4" fill="#0284c7" />
+            <circle cx="60" cy="46" r="4" fill="#0284c7" />
+            <ellipse cx="50" cy="58" rx="7" ry="5" fill="#38bdf8" />
+            <circle cx="50" cy="56" r="3" fill="#0f172a" />
+          </g>
+        );
+
+      case 'trex':
+        return (
+          <g>
+            <path d="M25,75 C20,35 60,20 85,35 C88,50 75,65 65,70 Z" fill="#15803d" stroke="#14532d" strokeWidth="2.5" />
+            <circle cx="68" cy="36" r="5" fill="#facc15" />
+            <circle cx="70" cy="36" r="2" fill="#000000" />
+            {/* Teeth */}
+            <path d="M60,55 L65,62 L70,55 L75,62 L80,55" fill="none" stroke="#ffffff" strokeWidth="2.5" />
+          </g>
+        );
+
+      case 'mammoth':
+      case 'rhino':
+      case 'behemoth':
+      case 'chimera':
+        return (
+          <g>
+            <ellipse cx="50" cy="52" rx="34" ry="28" fill="#78350f" stroke="#451a03" strokeWidth="3" />
+            {/* Horns / Tusks */}
+            <path d="M25,65 Q10,50 15,30 M75,65 Q90,50 85,30" fill="none" stroke="#fef08a" strokeWidth="5" strokeLinecap="round" />
+            <circle cx="40" cy="45" r="4" fill="#ef4444" />
+            <circle cx="60" cy="45" r="4" fill="#ef4444" />
+          </g>
+        );
+
+      // ----------------- 🦅 空 (Sky) -----------------
+      case 'sparrow':
+      case 'tit':
+        return (
+          <g>
+            <circle cx="50" cy="50" r="26" fill="#fde047" stroke="#ca8a04" strokeWidth="2" />
+            {/* Wings */}
+            <path d="M26,50 Q10,60 20,70 Z M74,50 Q90,60 80,70 Z" fill="#eab308" />
+            <polygon points="46,50 54,50 50,56" fill="#ea580c" />
+            <circle cx="42" cy="44" r="3" fill="#000000" />
+            <circle cx="58" cy="44" r="3" fill="#000000" />
+          </g>
+        );
+
+      case 'seagull':
+        return (
+          <g>
+            <ellipse cx="50" cy="50" rx="28" ry="20" fill="#ffffff" stroke="#94a3b8" strokeWidth="2.5" />
+            <path d="M22,45 Q5,20 18,15 Q30,25 32,40 Z" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1.5" />
+            <path d="M78,45 Q95,20 82,15 Q70,25 68,40 Z" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1.5" />
+            <polygon points="50,52 65,55 50,58" fill="#f59e0b" />
+            <circle cx="42" cy="44" r="3" fill="#000000" />
+          </g>
+        );
+
+      case 'falcon':
+      case 'eagle':
+      case 'crow':
+      case 'owl':
+        return (
+          <g>
+            {/* Wings Extended */}
+            <path d="M50,45 L10,20 Q25,50 35,65 Z M50,45 L90,20 Q75,50 65,65 Z" fill={colors.main} stroke="#0f172a" strokeWidth="2" />
+            {/* Body */}
+            <ellipse cx="50" cy="55" rx="18" ry="24" fill="#f8fafc" stroke="#0f172a" strokeWidth="2" />
+            {/* Beak */}
+            <polygon points="46,50 54,50 50,62" fill="#f59e0b" stroke="#b45309" strokeWidth="1.5" />
+            <circle cx="42" cy="44" r="4" fill="#000000" />
+            <circle cx="58" cy="44" r="4" fill="#000000" />
+          </g>
+        );
+
+      case 'pteranodon':
+      case 'toucan':
+        return (
+          <g>
+            <path d="M15,40 Q50,15 85,40 Q50,55 15,40 Z" fill="#f97316" stroke="#c2410c" strokeWidth="2" />
+            <polygon points="50,35 90,40 50,50" fill="#facc15" stroke="#ca8a04" strokeWidth="2" />
+            <circle cx="45" cy="38" r="4" fill="#000000" />
+          </g>
+        );
+
+      case 'pegasus':
+        return (
+          <g>
+            <ellipse cx="50" cy="55" rx="22" ry="24" fill="#ffffff" stroke="#38bdf8" strokeWidth="2" />
+            {/* Feather Wings */}
+            <path d="M35,45 Q5,15 25,20 Q20,35 32,45 Z M65,45 Q95,15 75,20 Q80,35 68,45 Z" fill="#bae6fd" stroke="#0284c7" strokeWidth="2" />
+            <circle cx="42" cy="48" r="4" fill="#0284c7" />
+            <circle cx="58" cy="48" r="4" fill="#0284c7" />
+          </g>
+        );
+
+      case 'phoenix':
+      case 'thunderbird':
+      case 'griffon':
+      case 'bahamut':
+        return (
+          <g>
+            {/* Blazing Large Wings */}
+            <path d="M50,50 Q10,10 5,30 Q15,60 35,70 Z M50,50 Q90,10 95,30 Q85,60 65,70 Z" fill={colors.main} stroke="#0f172a" strokeWidth="2" />
+            {/* Crest */}
+            <path d="M45,20 L50,5 L55,20 Z" fill="#facc15" />
+            <ellipse cx="50" cy="55" rx="16" ry="22" fill="#ffffff" stroke="#0f172a" strokeWidth="2" />
+            <polygon points="46,48 54,48 50,60" fill="#ef4444" />
+            <circle cx="42" cy="42" r="4" fill="#ef4444" />
+            <circle cx="58" cy="42" r="4" fill="#ef4444" />
           </g>
         );
 
       default:
         return (
           <g>
-            <circle cx="50" cy="50" r="35" fill={colors.main} stroke="#ffffff" strokeWidth="2" />
-            <circle cx="40" cy="40" r="5" fill="#ffffff" />
-            <circle cx="60" cy="40" r="5" fill="#ffffff" />
-            <path d="M40,60 Q50,70 60,60" fill="none" stroke="#ffffff" strokeWidth="3" />
+            <circle cx="50" cy="50" r="30" fill={colors.main} stroke="#0f172a" strokeWidth="2" />
+            <circle cx="42" cy="45" r="4" fill="#ffffff" />
+            <circle cx="58" cy="45" r="4" fill="#ffffff" />
           </g>
         );
     }
@@ -390,17 +422,17 @@ export const CreatureAvatar: React.FC<Props> = ({
 
   return (
     <div
-      className={`relative inline-flex items-center justify-center rounded-2xl p-2 transition-transform duration-300 ${
-        isAnimated ? 'animate-bounce' : ''
-      } ${className}`}
-      style={{
-        width: numericSize,
-        height: numericSize,
-        backgroundColor: colors.bg,
-        boxShadow: `0 4px 14px ${colors.glow}40`,
-      }}
+      className={`relative inline-flex items-center justify-center select-none ${className} ${
+        isAnimated ? 'animate-bounce-gentle' : ''
+      }`}
+      style={{ width: numericSize, height: numericSize }}
     >
-      <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-md">
+      <svg
+        viewBox="0 0 100 100"
+        width={numericSize}
+        height={numericSize}
+        className="w-full h-full drop-shadow-md"
+      >
         {renderSvgBody()}
       </svg>
     </div>

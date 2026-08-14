@@ -1,11 +1,89 @@
 import { Stage } from '../types';
 
-export const STAGES_DATABASE: Stage[] = [
-  // エリア 1: サンゴ礁の浅瀬
+export interface WorldMapNode extends Stage {
+  worldId: string;
+  worldName: string;
+  worldTheme: 'sea' | 'savanna' | 'jungle' | 'sky_canyon' | 'sky_palace' | 'volcano' | 'cosmic';
+  pos: { x: number; y: number }; // Relative coordinates in world map (0 to 100)
+  connections?: string[]; // IDs of connected next stages
+  isBossStage?: boolean;
+}
+
+export const WORLDS_CONFIG = [
+  {
+    id: 'world_1',
+    name: 'ワールド 1: 🌊 碧海とサンゴの浅瀬',
+    subTitle: '海域の覇権をめぐる旅立ち',
+    theme: 'sea' as const,
+    bgGradient: 'from-sky-950 via-blue-900 to-slate-950',
+    primaryColor: '#0284c7',
+  },
+  {
+    id: 'world_2',
+    name: 'ワールド 2: 🐾 黄金の大サバンナ',
+    subTitle: '陸の猛獣たちが犇めく灼熱の平原',
+    theme: 'savanna' as const,
+    bgGradient: 'from-amber-950 via-yellow-950 to-slate-950',
+    primaryColor: '#d97706',
+  },
+  {
+    id: 'world_3',
+    name: 'ワールド 3: 🐾 太古の密林と永久氷河',
+    subTitle: '怪力巨獣と古代恐竜の聖域',
+    theme: 'jungle' as const,
+    bgGradient: 'from-emerald-950 via-teal-950 to-slate-950',
+    primaryColor: '#059669',
+  },
+  {
+    id: 'world_4',
+    name: 'ワールド 4: 🦅 疾風の浮島と嵐の峡谷',
+    subTitle: '天空の支配者・猛禽類が舞う空',
+    theme: 'sky_canyon' as const,
+    bgGradient: 'from-indigo-950 via-sky-950 to-slate-950',
+    primaryColor: '#6366f1',
+  },
+  {
+    id: 'world_5',
+    name: 'ワールド 5: 🦅 神鳥の極光天宮城',
+    subTitle: '太陽の不死鳥と天馬が守る雲上',
+    theme: 'sky_palace' as const,
+    bgGradient: 'from-fuchsia-950 via-purple-950 to-slate-950',
+    primaryColor: '#a855f7',
+  },
+  {
+    id: 'world_6',
+    name: 'ワールド 6: 🌋 三界混沌・紅蓮の深淵',
+    subTitle: '海・陸・空の境界が交わる激戦地',
+    theme: 'volcano' as const,
+    bgGradient: 'from-red-950 via-orange-950 to-slate-950',
+    primaryColor: '#ef4444',
+  },
+  {
+    id: 'world_7',
+    name: 'ワールド 7: 🌌 アニマルズ・ロワイヤル神域',
+    subTitle: '全生物の頂点・終極覇者への試練',
+    theme: 'cosmic' as const,
+    bgGradient: 'from-slate-950 via-purple-950 to-pink-950',
+    primaryColor: '#ec4899',
+  },
+];
+
+export const STAGES_DATABASE: (Stage & {
+  worldId?: string;
+  pos?: { x: number; y: number };
+  connections?: string[];
+  isBossStage?: boolean;
+})[] = [
+  // ============================================================
+  // 🌊 WORLD 1: 碧海とサンゴの浅瀬 (Sea)
+  // ============================================================
   {
     id: 'stage_1_1',
+    worldId: 'world_1',
+    pos: { x: 12, y: 70 },
+    connections: ['stage_1_2'],
     name: '1-1 サンゴ礁の入り口',
-    area: 'エリア 1: 平和な沿岸',
+    area: 'W1: 碧海とサンゴの浅瀬',
     recommendedLevel: 1,
     enemies: [
       { baseId: 'tuna_recruit', level: 1, captureChance: 0.7 },
@@ -21,8 +99,11 @@ export const STAGES_DATABASE: Stage[] = [
   },
   {
     id: 'stage_1_2',
+    worldId: 'world_1',
+    pos: { x: 38, y: 45 },
+    connections: ['stage_1_3'],
     name: '1-2 陽だまりの藻場',
-    area: 'エリア 1: 平和な沿岸',
+    area: 'W1: 碧海とサンゴの浅瀬',
     recommendedLevel: 3,
     enemies: [
       { baseId: 'sardine_swarm', level: 2, captureChance: 0.6 },
@@ -38,12 +119,15 @@ export const STAGES_DATABASE: Stage[] = [
   },
   {
     id: 'stage_1_3',
-    name: '1-3 サンゴの秘密基地',
-    area: 'エリア 1: 平和な沿岸',
+    worldId: 'world_1',
+    pos: { x: 65, y: 60 },
+    connections: ['stage_1_4'],
+    name: '1-3 渦潮の回廊',
+    area: 'W1: 碧海とサンゴの浅瀬',
     recommendedLevel: 5,
     enemies: [
       { baseId: 'jellyfish_spark', level: 4, captureChance: 0.5 },
-      { baseId: 'octopus_painter', level: 5, captureChance: 0.45 },
+      { baseId: 'squid_ninja', level: 5, captureChance: 0.45 },
     ],
     boss: { baseId: 'volt_eel', level: 7, name: 'BOSS: シビレウナギ男爵' },
     starMissions: [
@@ -53,398 +137,507 @@ export const STAGES_DATABASE: Stage[] = [
     ],
     rewards: { coins: 800, pearls: 120, foodId: 'krill' },
   },
-
-  // エリア 2: 荒波と電撃の岩場
   {
-    id: 'stage_2_1',
-    name: '2-1 渦潮の回廊',
-    area: 'エリア 2: 荒波の岩場',
+    id: 'stage_1_4',
+    worldId: 'world_1',
+    pos: { x: 88, y: 35 },
+    connections: ['stage_2_1'],
+    isBossStage: true,
+    name: '1-4 海洋砦の城塞 🏰',
+    area: 'W1: 碧海とサンゴの浅瀬',
     recommendedLevel: 8,
     enemies: [
-      { baseId: 'volt_eel', level: 8, captureChance: 0.45 },
-      { baseId: 'shrimp_boxer', level: 9, captureChance: 0.4 },
+      { baseId: 'crab_gladiator', level: 7, captureChance: 0.4 },
+      { baseId: 'octopus_painter', level: 8, captureChance: 0.35 },
     ],
-    boss: { baseId: 'squid_ninja', level: 11, name: 'BOSS: ニンジャスライドイカ' },
+    boss: { baseId: 'tuna_emperor', level: 10, name: 'WORLD BOSS: キングツナエンペラー' },
     starMissions: [
       { type: 'clear', description: 'ステージをクリアする' },
-      { type: 'under_time', description: '35秒以内に勝利する', targetValue: 35 },
-      { type: 'r_or_lower_only', description: '全員R以下のキャラ編成で勝利' },
+      { type: 'under_time', description: '45秒以内に勝利する', targetValue: 45 },
+      { type: 'no_faint', description: '1体も倒されずに勝利する' },
     ],
-    rewards: { coins: 1200, pearls: 150, foodId: 'krill' },
+    rewards: { coins: 1500, pearls: 250, foodId: 'golden_shrimp' },
+  },
+
+  // ============================================================
+  // 🐾 WORLD 2: 黄金の大サバンナ (Land 1)
+  // ============================================================
+  {
+    id: 'stage_2_1',
+    worldId: 'world_2',
+    pos: { x: 15, y: 65 },
+    connections: ['stage_2_2'],
+    name: '2-1 陽光の大草原',
+    area: 'W2: 黄金の大サバンナ',
+    recommendedLevel: 10,
+    enemies: [
+      { baseId: 'land_red_panda', level: 10, captureChance: 0.45 },
+      { baseId: 'land_savanna_zebra', level: 11, captureChance: 0.4 },
+    ],
+    boss: { baseId: 'land_rabbit_monk', level: 13, name: 'BOSS: カンフーラビット' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '40秒以内に勝利する', targetValue: 40 },
+      { type: 'mono_element', description: '陸または炎属性で勝利' },
+    ],
+    rewards: { coins: 1800, pearls: 280, foodId: 'krill' },
   },
   {
     id: 'stage_2_2',
-    name: '2-2 電撃洞窟の抜け道',
-    area: 'エリア 2: 荒波の岩場',
-    recommendedLevel: 12,
+    worldId: 'world_2',
+    pos: { x: 40, y: 35 },
+    connections: ['stage_2_3'],
+    name: '2-2 ハイエナの乾いた渓谷',
+    area: 'W2: 黄金の大サバンナ',
+    recommendedLevel: 13,
     enemies: [
-      { baseId: 'angler_mage', level: 12, captureChance: 0.35 },
-      { baseId: 'jellyfish_spark', level: 13, captureChance: 0.35 },
+      { baseId: 'land_savanna_zebra', level: 12, captureChance: 0.35 },
+      { baseId: 'land_hyena_crusher', level: 14, captureChance: 0.3 },
     ],
-    boss: { baseId: 'thunder_prawn', level: 15, name: 'BOSS: 電撃将軍クルマエビ' },
+    boss: { baseId: 'land_hyena_crusher', level: 16, name: 'BOSS: ハイエナ首領' },
     starMissions: [
       { type: 'clear', description: 'ステージをクリアする' },
-      { type: 'no_soultimate', description: '必殺技を使わずに勝利する' },
-      { type: 'no_faint', description: '1体も倒されずに勝利する' },
+      { type: 'no_soultimate', description: '必殺技を使わずに勝利' },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
     ],
-    rewards: { coins: 1800, pearls: 200, foodId: 'kelp' },
+    rewards: { coins: 2200, pearls: 320, foodId: 'golden_shrimp' },
   },
   {
     id: 'stage_2_3',
-    name: '2-3 決戦！ズワイコロシアム',
-    area: 'エリア 2: 荒波の岩場',
+    worldId: 'world_2',
+    pos: { x: 65, y: 70 },
+    connections: ['stage_2_4'],
+    name: '2-3 カンガルーのストリート荒野',
+    area: 'W2: 黄金の大サバンナ',
     recommendedLevel: 16,
     enemies: [
-      { baseId: 'squid_ninja', level: 15, captureChance: 0.3 },
-      { baseId: 'volt_eel', level: 16, captureChance: 0.3 },
+      { baseId: 'land_kangaroo_boxer', level: 15, captureChance: 0.3 },
+      { baseId: 'land_hyena_crusher', level: 16, captureChance: 0.25 },
     ],
-    boss: { baseId: 'crab_gladiator', level: 18, name: 'BOSS: ズワイグラディエーター' },
+    boss: { baseId: 'land_kangaroo_boxer', level: 18, name: 'BOSS: カンガルー王者' },
     starMissions: [
       { type: 'clear', description: 'ステージをクリアする' },
-      { type: 'soultimate_count', description: '必殺技を3回以上発動して勝利', targetValue: 3 },
-      { type: 'under_time', description: '40秒以内に勝利する', targetValue: 40 },
+      { type: 'under_time', description: '35秒以内に勝利する', targetValue: 35 },
+      { type: 'soultimate_count', description: '必殺技を2回以上発動', targetValue: 2 },
     ],
-    rewards: { coins: 2500, pearls: 250, foodId: 'kelp' },
+    rewards: { coins: 2800, pearls: 380, foodId: 'golden_shrimp' },
   },
-
-  // エリア 3: 漆黒の深海トレンチ
   {
-    id: 'stage_3_1',
-    name: '3-1 水深1,000mの静寂',
-    area: 'エリア 3: 深海トレンチ',
+    id: 'stage_2_4',
+    worldId: 'world_2',
+    pos: { x: 88, y: 40 },
+    connections: ['stage_3_1'],
+    isBossStage: true,
+    name: '2-4 百獣の覇王宮殿 🏰',
+    area: 'W2: 黄金の大サバンナ',
     recommendedLevel: 20,
     enemies: [
-      { baseId: 'angler_mage', level: 20, captureChance: 0.3 },
-      { baseId: 'octopus_painter', level: 21, captureChance: 0.28 },
+      { baseId: 'land_kangaroo_boxer', level: 18, captureChance: 0.25 },
+      { baseId: 'land_jaguar_fang', level: 19, captureChance: 0.2 },
     ],
-    boss: { baseId: 'tuna_knight', level: 23, name: 'BOSS: 深海マグロナイト' },
-    rewards: { coins: 3200, pearls: 300, foodId: 'squid_ring' },
+    boss: { baseId: 'land_lion_king', level: 22, name: 'WORLD BOSS: ライオンキング' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '50秒以内に勝利する', targetValue: 50 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 4000, pearls: 500, foodId: 'golden_caviar' },
+  },
+
+  // ============================================================
+  // 🐾 WORLD 3: 太古の密林と永久氷河 (Land 2)
+  // ============================================================
+  {
+    id: 'stage_3_1',
+    worldId: 'world_3',
+    pos: { x: 15, y: 70 },
+    connections: ['stage_3_2'],
+    name: '3-1 迷宮の緑深き密林',
+    area: 'W3: 太古の密林と永久氷河',
+    recommendedLevel: 22,
+    enemies: [
+      { baseId: 'land_jaguar_fang', level: 21, captureChance: 0.3 },
+      { baseId: 'land_shadow_wolf', level: 23, captureChance: 0.25 },
+    ],
+    boss: { baseId: 'land_shadow_wolf', level: 25, name: 'BOSS: 魔狼フェンリル' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '45秒以内に勝利する', targetValue: 45 },
+      { type: 'r_or_lower_only', description: '全員SR以下で勝利' },
+    ],
+    rewards: { coins: 4500, pearls: 550, foodId: 'golden_shrimp' },
   },
   {
     id: 'stage_3_2',
-    name: '3-2 発光生物の巣窟',
-    area: 'エリア 3: 深海トレンチ',
-    recommendedLevel: 24,
+    worldId: 'world_3',
+    pos: { x: 42, y: 35 },
+    connections: ['stage_3_3'],
+    name: '3-2 剛腕ゴリラの巨樹要塞',
+    area: 'W3: 太古の密林と永久氷河',
+    recommendedLevel: 26,
     enemies: [
-      { baseId: 'puffer_bomb', level: 24, captureChance: 0.25 },
-      { baseId: 'thunder_prawn', level: 25, captureChance: 0.25 },
+      { baseId: 'land_gorilla_crusher', level: 25, captureChance: 0.2 },
+      { baseId: 'land_jaguar_fang', level: 26, captureChance: 0.2 },
     ],
-    boss: { baseId: 'poison_kraken', level: 28, name: 'BOSS: ヴェノムクラーケン' },
-    rewards: { coins: 4000, pearls: 350, foodId: 'squid_ring' },
+    boss: { baseId: 'land_gorilla_crusher', level: 28, name: 'BOSS: 剛腕シルバーバック' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'no_soultimate', description: '必殺技を使わずに勝利' },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 5200, pearls: 620, foodId: 'golden_caviar' },
   },
   {
     id: 'stage_3_3',
-    name: '3-3 奈落のアビスゲート',
-    area: 'エリア 3: 深海トレンチ',
-    recommendedLevel: 28,
+    worldId: 'world_3',
+    pos: { x: 68, y: 65 },
+    connections: ['stage_3_4'],
+    name: '3-3 氷河期の永久凍土',
+    area: 'W3: 太古の密林と永久氷河',
+    recommendedLevel: 30,
     enemies: [
-      { baseId: 'tuna_knight', level: 27, captureChance: 0.22 },
-      { baseId: 'poison_kraken', level: 28, captureChance: 0.2 },
+      { baseId: 'land_bear_blizzard', level: 29, captureChance: 0.18 },
+      { baseId: 'land_mammoth_ancient', level: 31, captureChance: 0.12 },
     ],
-    boss: { baseId: 'abyssal_leviathan', level: 29, name: 'BOSS: 冥王レヴィアタン' },
-    rewards: { coins: 5500, pearls: 450, foodId: 'urchin_paste' },
+    boss: { baseId: 'land_mammoth_ancient', level: 34, name: 'BOSS: 巨神アイスマンモス' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '40秒以内に勝利する', targetValue: 40 },
+      { type: 'soultimate_count', description: '必殺技を3回以上発動', targetValue: 3 },
+    ],
+    rewards: { coins: 6500, pearls: 750, foodId: 'golden_caviar' },
+  },
+  {
+    id: 'stage_3_4',
+    worldId: 'world_3',
+    pos: { x: 90, y: 35 },
+    connections: ['stage_4_1'],
+    isBossStage: true,
+    name: '3-4 暴君竜の古代火口砦 🏰',
+    area: 'W3: 太古の密林と永久氷河',
+    recommendedLevel: 36,
+    enemies: [
+      { baseId: 'land_rhino_titan', level: 34, captureChance: 0.15 },
+      { baseId: 'land_trex_thunder', level: 36, captureChance: 0.1 },
+    ],
+    boss: { baseId: 'land_trex_thunder', level: 40, name: 'WORLD BOSS: 暴君竜ティラノサウルス' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '50秒以内に勝利する', targetValue: 50 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 8500, pearls: 950, foodId: 'cosmic_jelly' },
   },
 
-  // エリア 4: 灼熱の海底火山
+  // ============================================================
+  // 🦅 WORLD 4: 疾風の浮島と嵐の峡谷 (Sky 1)
+  // ============================================================
   {
     id: 'stage_4_1',
-    name: '4-1 熱水噴出孔の脅威',
-    area: 'エリア 4: 海底火山地帯',
-    recommendedLevel: 32,
+    worldId: 'world_4',
+    pos: { x: 15, y: 65 },
+    connections: ['stage_4_2'],
+    name: '4-1 乱気流の渡り鳥航路',
+    area: 'W4: 疾風の浮島と嵐の峡谷',
+    recommendedLevel: 40,
     enemies: [
-      { baseId: 'crab_gladiator', level: 32, captureChance: 0.2 },
-      { baseId: 'thunder_prawn', level: 33, captureChance: 0.18 },
+      { baseId: 'sky_sparrow_dash', level: 38, captureChance: 0.25 },
+      { baseId: 'sky_seagull_scout', level: 40, captureChance: 0.22 },
     ],
-    boss: { baseId: 'volcanic_crab', level: 36, name: 'BOSS: マグマズワイガニ' },
-    rewards: { coins: 7000, pearls: 500, foodId: 'urchin_paste' },
+    boss: { baseId: 'sky_falcon_flash', level: 43, name: 'BOSS: 迅雷のハヤブサ' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '35秒以内に勝利する', targetValue: 35 },
+      { type: 'mono_element', description: '空属性キャラを編成して勝利' },
+    ],
+    rewards: { coins: 9500, pearls: 1000, foodId: 'golden_caviar' },
   },
   {
     id: 'stage_4_2',
-    name: '4-2 溶岩流の紅蓮回廊',
-    area: 'エリア 4: 海底火山地帯',
-    recommendedLevel: 36,
+    worldId: 'world_4',
+    pos: { x: 42, y: 35 },
+    connections: ['stage_4_3'],
+    name: '4-2 夜啼く月影の樹海',
+    area: 'W4: 疾風の浮島と嵐の峡谷',
+    recommendedLevel: 44,
     enemies: [
-      { baseId: 'volcanic_crab', level: 36, captureChance: 0.18 },
-      { baseId: 'tuna_knight', level: 37, captureChance: 0.18 },
+      { baseId: 'sky_owl_sage', level: 43, captureChance: 0.18 },
+      { baseId: 'sky_crow_ninja', level: 45, captureChance: 0.15 },
     ],
-    boss: { baseId: 'crimson_salmon_dragon', level: 40, name: 'BOSS: 紅蓮サーモンドラゴン' },
-    rewards: { coins: 8500, pearls: 600, foodId: 'golden_caviar' },
+    boss: { baseId: 'sky_crow_ninja', level: 48, name: 'BOSS: 八咫烏 (ヤタガラス)' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'no_soultimate', description: '必殺技を使わずに勝利' },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 11000, pearls: 1200, foodId: 'glowing_algae' },
+  },
+  {
+    id: 'stage_4_3',
+    worldId: 'world_4',
+    pos: { x: 68, y: 70 },
+    connections: ['stage_4_4'],
+    name: '4-3 極彩色のオーロラ回廊',
+    area: 'W4: 疾風の浮島と嵐の峡谷',
+    recommendedLevel: 48,
+    enemies: [
+      { baseId: 'sky_toucan_prism', level: 47, captureChance: 0.15 },
+      { baseId: 'sky_pteranodon', level: 49, captureChance: 0.12 },
+    ],
+    boss: { baseId: 'sky_pteranodon', level: 52, name: 'BOSS: 翼竜プテラノドン' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '40秒以内に勝利する', targetValue: 40 },
+      { type: 'soultimate_count', description: '必殺技を3回以上発動', targetValue: 3 },
+    ],
+    rewards: { coins: 13000, pearls: 1400, foodId: 'glowing_algae' },
+  },
+  {
+    id: 'stage_4_4',
+    worldId: 'world_4',
+    pos: { x: 88, y: 40 },
+    connections: ['stage_5_1'],
+    isBossStage: true,
+    name: '4-4 天空の覇王金翼城 🏰',
+    area: 'W4: 疾風の浮島と嵐の峡谷',
+    recommendedLevel: 54,
+    enemies: [
+      { baseId: 'sky_pteranodon', level: 52, captureChance: 0.1 },
+      { baseId: 'sky_eagle_emperor', level: 55, captureChance: 0.08 },
+    ],
+    boss: { baseId: 'sky_eagle_emperor', level: 60, name: 'WORLD BOSS: ゴールデンイーグル' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '55秒以内に勝利する', targetValue: 55 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 16000, pearls: 1800, foodId: 'cosmic_jelly' },
   },
 
-  // エリア 5: 伝説の沈没都市アトランティス
+  // ============================================================
+  // 🦅 WORLD 5: 神鳥の極光天宮城 (Sky 2)
+  // ============================================================
   {
     id: 'stage_5_1',
-    name: '5-1 崩落した神殿外郭',
-    area: 'エリア 5: アトランティス遺跡',
-    recommendedLevel: 42,
+    worldId: 'world_5',
+    pos: { x: 15, y: 68 },
+    connections: ['stage_5_2'],
+    name: '5-1 星天の雲海橋',
+    area: 'W5: 神鳥の極光天宮城',
+    recommendedLevel: 60,
     enemies: [
-      { baseId: 'mecha_megalodon', level: 42, captureChance: 0.15 },
-      { baseId: 'crimson_salmon_dragon', level: 43, captureChance: 0.15 },
+      { baseId: 'sky_longtailed_tit', level: 58, captureChance: 0.15 },
+      { baseId: 'sky_pegasus_storm', level: 62, captureChance: 0.08 },
     ],
-    boss: { baseId: 'cosmic_oarfish', level: 46, name: 'BOSS: リュウグウノツカイ神' },
-    rewards: { coins: 12000, pearls: 800, foodId: 'golden_caviar' },
+    boss: { baseId: 'sky_pegasus_storm', level: 65, name: 'BOSS: 聖天馬ペガサス' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '45秒以内に勝利する', targetValue: 45 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 20000, pearls: 2200, foodId: 'cosmic_jelly' },
   },
   {
     id: 'stage_5_2',
-    name: '5-2 ポセイドンの玉座の間',
-    area: 'エリア 5: アトランティス遺跡',
-    recommendedLevel: 48,
+    worldId: 'world_5',
+    pos: { x: 45, y: 38 },
+    connections: ['stage_5_3'],
+    name: '5-2 雷神鳥の嵐雲ドーム',
+    area: 'W5: 神鳥の極光天宮城',
+    recommendedLevel: 66,
     enemies: [
-      { baseId: 'cosmic_oarfish', level: 48, captureChance: 0.12 },
-      { baseId: 'abyssal_leviathan', level: 49, captureChance: 0.12 },
+      { baseId: 'sky_falcon_flash', level: 64, captureChance: 0.1 },
+      { baseId: 'sky_thunderbird', level: 68, captureChance: 0.06 },
     ],
-    boss: { baseId: 'god_poseidon_whale', level: 52, name: 'BOSS: 海神ポセイドンホエール' },
-    rewards: { coins: 18000, pearls: 1200, foodId: 'cosmic_jelly' },
+    boss: { baseId: 'sky_thunderbird', level: 72, name: 'BOSS: 雷神鳥サンダーバード' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'no_soultimate', description: '必殺技を使わずに勝利' },
+      { type: 'soultimate_count', description: '必殺技を3回以上発動', targetValue: 3 },
+    ],
+    rewards: { coins: 24000, pearls: 2600, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_5_3',
+    worldId: 'world_5',
+    pos: { x: 85, y: 45 },
+    connections: ['stage_6_1'],
+    isBossStage: true,
+    name: '5-3 不滅なる太陽神殿 🏰',
+    area: 'W5: 神鳥の極光天宮城',
+    recommendedLevel: 75,
+    enemies: [
+      { baseId: 'sky_pegasus_storm', level: 72, captureChance: 0.05 },
+      { baseId: 'sky_phoenix_solar', level: 76, captureChance: 0.03 },
+    ],
+    boss: { baseId: 'sky_phoenix_solar', level: 80, name: 'WORLD BOSS: 不死鳥フェニックス' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '60秒以内に勝利する', targetValue: 60 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 30000, pearls: 3500, foodId: 'cosmic_jelly' },
   },
 
-  // エリア 6: 異次元ヴォイド極限海域
+  // ============================================================
+  // 🌋 WORLD 6: 三界混沌・紅蓮の深淵 (Elemental Clash)
+  // ============================================================
   {
     id: 'stage_6_1',
-    name: '6-1 時空の亀裂域',
-    area: 'エリア 6: ヴォイド極限海域',
-    recommendedLevel: 55,
+    worldId: 'world_6',
+    pos: { x: 20, y: 70 },
+    connections: ['stage_6_2'],
+    name: '6-1 灼熱の地殻亀裂',
+    area: 'W6: 三界混沌・紅蓮の深淵',
+    recommendedLevel: 82,
     enemies: [
-      { baseId: 'ex_dragon_king_seahorse', level: 55, captureChance: 0.08 },
+      { baseId: 'land_rhino_titan', level: 80, captureChance: 0.05 },
+      { baseId: 'shark_berserker', level: 82, captureChance: 0.05 },
     ],
-    boss: { baseId: 'ex_ancient_kraken_god', level: 60, name: 'BOSS: EX 太古魔神クラーケン' },
-    rewards: { coins: 25000, pearls: 1500, foodId: 'cosmic_jelly' },
+    boss: { baseId: 'land_behemoth_terra', level: 88, name: 'BOSS: 大地創世巨獣ベヒーモス' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '50秒以内に勝利する', targetValue: 50 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 36000, pearls: 4200, foodId: 'cosmic_jelly' },
   },
   {
     id: 'stage_6_2',
-    name: '6-2 聖なる黄金炸裂回廊',
-    area: 'エリア 6: ヴォイド極限海域',
-    recommendedLevel: 62,
+    worldId: 'world_6',
+    pos: { x: 50, y: 40 },
+    connections: ['stage_6_3'],
+    name: '6-2 深淵海溝と冥海クラーケン',
+    area: 'W6: 三界混沌・紅蓮の深淵',
+    recommendedLevel: 90,
     enemies: [
-      { baseId: 'ex_ancient_kraken_god', level: 62, captureChance: 0.06 },
+      { baseId: 'abyss_kraken', level: 88, captureChance: 0.04 },
+      { baseId: 'sea_kraken_overlord', level: 92, captureChance: 0.02 },
     ],
-    boss: { baseId: 'ex_golden_ebifry_god', level: 68, name: 'BOSS: EX 黄金エビフライ神' },
-    rewards: { coins: 35000, pearls: 2000, foodId: 'cosmic_jelly' },
-  },
-
-  // 特別降臨・レイド
-  {
-    id: 'stage_raid_ex',
-    name: '【降臨】終焉の龍神EX降臨',
-    area: 'スペシャル: EX超激闘',
-    recommendedLevel: 75,
-    enemies: [
-      { baseId: 'ex_ancient_kraken_god', level: 75, captureChance: 0.05 },
-      { baseId: 'ex_golden_ebifry_god', level: 75, captureChance: 0.05 },
+    boss: { baseId: 'sea_kraken_overlord', level: 96, name: 'BOSS: クラーケンオーバーロード' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'soultimate_count', description: '必殺技を3回以上発動', targetValue: 3 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
     ],
-    boss: {
-      baseId: 'ex_dragon_king_seahorse',
-      level: 85,
-      name: 'SPECIAL RAID: EX 龍神タツノオトシゴ神',
-    },
-    rewards: {
-      coins: 50000,
-      pearls: 3000,
-      foodId: 'cosmic_jelly',
-    },
+    rewards: { coins: 45000, pearls: 5000, foodId: 'cosmic_jelly' },
   },
-
-  // エリア 7: 【裏エンドコンテンツ】深淵ヴォイド・アビスゾーン
   {
-    id: 'stage_7_1',
-    name: '7-1 裏・水深100,000mの狂気',
-    area: 'エリア 7: 【裏】深淵ヴォイド',
+    id: 'stage_6_3',
+    worldId: 'world_6',
+    pos: { x: 82, y: 45 },
+    connections: ['stage_7_1'],
+    isBossStage: true,
+    name: '6-3 原初海龍の深淵宮 🏰',
+    area: 'W6: 三界混沌・紅蓮の深淵',
     recommendedLevel: 100,
     enemies: [
-      { baseId: 'abyssal_leviathan', level: 100, captureChance: 0.03 },
-      { baseId: 'ex_ancient_kraken_god', level: 105, captureChance: 0.03 },
+      { baseId: 'sea_leviathan_abyss', level: 98, captureChance: 0.02 },
+      { baseId: 'poseidon_dragon', level: 100, captureChance: 0.02 },
     ],
-    boss: { baseId: 'ex_dragon_king_seahorse', level: 115, name: '裏BOSS: 終焉龍神ヴォイド' },
-    rewards: { coins: 80000, pearls: 5000, foodId: 'cosmic_jelly' },
+    boss: { baseId: 'sea_leviathan_abyss', level: 105, name: 'WORLD BOSS: 超海龍リヴァイアサン' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '60秒以内に勝利する', targetValue: 60 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 60000, pearls: 7000, foodId: 'cosmic_jelly' },
+  },
+
+  // ============================================================
+  // 🌌 WORLD 7: アニマルズ・ロワイヤル終極神域 (Cosmic Apex)
+  // ============================================================
+  {
+    id: 'stage_7_1',
+    worldId: 'world_7',
+    pos: { x: 18, y: 65 },
+    connections: ['stage_7_2'],
+    name: '7-1 蒼穹の聖獣門',
+    area: 'W7: アニマルズ・ロワイヤル神域',
+    recommendedLevel: 110,
+    enemies: [
+      { baseId: 'sky_griffon_celestial', level: 108, captureChance: 0.02 },
+      { baseId: 'sky_pegasus_storm', level: 110, captureChance: 0.02 },
+    ],
+    boss: { baseId: 'sky_griffon_celestial', level: 115, name: 'BOSS: 聖獣グリフォン' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '55秒以内に勝利する', targetValue: 55 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 80000, pearls: 9000, foodId: 'cosmic_jelly' },
   },
   {
     id: 'stage_7_2',
-    name: '7-2 裏・ブラックホール海溝',
-    area: 'エリア 7: 【裏】深淵ヴォイド',
-    recommendedLevel: 130,
+    worldId: 'world_7',
+    pos: { x: 48, y: 35 },
+    connections: ['stage_7_3'],
+    name: '7-2 天帝竜の星雲座',
+    area: 'W7: アニマルズ・ロワイヤル神域',
+    recommendedLevel: 125,
     enemies: [
-      { baseId: 'god_poseidon_whale', level: 130, captureChance: 0.02 },
-      { baseId: 'ex_golden_ebifry_god', level: 135, captureChance: 0.02 },
+      { baseId: 'sky_bahamut_apex', level: 122, captureChance: 0.01 },
+      { baseId: 'land_chimera_apex', level: 125, captureChance: 0.01 },
     ],
-    boss: { baseId: 'abyssal_leviathan', level: 150, name: '裏BOSS: 覚醒・深海冥王レヴィアタン' },
-    rewards: { coins: 120000, pearls: 8000, foodId: 'cosmic_jelly' },
+    boss: { baseId: 'sky_bahamut_apex', level: 130, name: 'BOSS: 天帝竜スカイバハムート' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'soultimate_count', description: '必殺技を3回以上発動', targetValue: 3 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 100000, pearls: 12000, foodId: 'cosmic_jelly' },
   },
   {
     id: 'stage_7_3',
-    name: '7-3 裏・下剋上！低レア魚の覚醒試練',
-    area: 'エリア 7: 【裏】深淵ヴォイド',
-    recommendedLevel: 160,
+    worldId: 'world_7',
+    pos: { x: 82, y: 50 },
+    isBossStage: true,
+    name: '7-3 終極神域・アニマルズロワイヤル覇皇宮 👑',
+    area: 'W7: アニマルズ・ロワイヤル神域',
+    recommendedLevel: 150,
     enemies: [
-      { baseId: 'mecha_megalodon', level: 160, captureChance: 0.05 },
-      { baseId: 'ex_dragon_king_seahorse', level: 165, captureChance: 0.03 },
+      { baseId: 'sea_orochi_god', level: 145, captureChance: 0.005 },
+      { baseId: 'land_chimera_apex', level: 148, captureChance: 0.005 },
     ],
-    boss: { baseId: 'ex_ancient_kraken_god', level: 180, name: '裏BOSS: 超巨大古代クラーケン' },
-    rewards: { coins: 200000, pearls: 12000, foodId: 'cosmic_jelly' },
-  },
-  {
-    id: 'stage_7_4',
-    name: '7-4 裏・神々の終焉バトル領域',
-    area: 'エリア 7: 【裏】深淵ヴォイド',
-    recommendedLevel: 220,
-    enemies: [
-      { baseId: 'ex_golden_ebifry_god', level: 220, captureChance: 0.01 },
-      { baseId: 'ex_ancient_kraken_god', level: 230, captureChance: 0.01 },
-    ],
-    boss: { baseId: 'god_poseidon_whale', level: 260, name: '裏BOSS: 狂乱海神ポセイドン' },
-    rewards: { coins: 350000, pearls: 20000, foodId: 'cosmic_jelly' },
-  },
-  {
-    id: 'stage_7_5',
-    name: '7-5 【最終鬼畜】無限覇王レヴィアタン降臨',
-    area: 'エリア 7: 【裏】深淵ヴォイド',
-    recommendedLevel: 350,
-    enemies: [
-      { baseId: 'ex_dragon_king_seahorse', level: 350, captureChance: 0.01 },
-      { baseId: 'ex_ancient_kraken_god', level: 380, captureChance: 0.01 },
-    ],
-    boss: {
-      baseId: 'abyssal_leviathan',
-      level: 500,
-      name: 'GOD RAID: 【極解禁】次元破壊神レヴィアタン (Lv.500)',
-    },
-    rewards: {
-      coins: 1000000,
-      pearls: 50000,
-      foodId: 'cosmic_jelly',
-    },
-  },
-
-  // エリア 8: 新海域・深海竜宮神殿
-  {
-    id: 'stage_8_1',
-    name: '8-1 竜宮回廊の守護者',
-    area: 'エリア 8: 深海竜宮神殿',
-    recommendedLevel: 50,
-    enemies: [
-      { baseId: 'tuna_knight', level: 50, captureChance: 0.15 },
-      { baseId: 'cosmic_oarfish', level: 52, captureChance: 0.12 },
-    ],
-    boss: { baseId: 'tuna_emperor', level: 55, name: 'BOSS: 覇王マグロゼウス' },
-    rewards: { coins: 30000, pearls: 2500, foodId: 'golden_caviar' },
-  },
-  {
-    id: 'stage_8_2',
-    name: '8-2 竜宮大神殿の決戦',
-    area: 'エリア 8: 深海竜宮神殿',
-    recommendedLevel: 65,
-    enemies: [
-      { baseId: 'crimson_salmon_dragon', level: 65, captureChance: 0.1 },
-      { baseId: 'shrimp_god', level: 68, captureChance: 0.08 },
-    ],
-    boss: { baseId: 'egg_golden_dragon', level: 75, name: 'BOSS: 覚醒・黄金龍王神' },
-    rewards: { coins: 50000, pearls: 4000, foodId: 'cosmic_jelly' },
-  },
-
-  // エリア 9: 覚醒終焉・アビスコアゾーン
-  {
-    id: 'stage_9_1',
-    name: '9-1 冥王の覚醒領域',
-    area: 'エリア 9: アビスコアゾーン',
-    recommendedLevel: 80,
-    enemies: [
-      { baseId: 'abyssal_leviathan', level: 80, captureChance: 0.05 },
-      { baseId: 'egg_demon_kraken', level: 85, captureChance: 0.04 },
-    ],
-    boss: { baseId: 'egg_ancient_leviathan', level: 90, name: 'BOSS: 覚醒・古代神海竜' },
-    rewards: { coins: 80000, pearls: 6000, foodId: 'cosmic_jelly' },
-  },
-  {
-    id: 'stage_9_2',
-    name: '9-2 【聖域解禁】聖海神の試練',
-    area: 'エリア 9: アビスコアゾーン',
-    recommendedLevel: 100,
-    enemies: [
-      { baseId: 'god_poseidon_whale', level: 100, captureChance: 0.02 },
-      { baseId: 'ex_golden_ebifry_god', level: 105, captureChance: 0.02 },
-    ],
-    boss: { baseId: 'egg_holy_poseidon', level: 120, name: 'BOSS: 覚醒・聖海神ポセイドン' },
-    rewards: { coins: 150000, pearls: 10000, foodId: 'cosmic_jelly' },
-  },
-
-  // ★章: 超極ムズ・★集め弱体化ダンジョン
-  {
-    id: 'stage_star_1',
-    name: '★-1 アビスの門番',
-    area: '【★章】超極ムズ秘境',
-    recommendedLevel: 25,
-    isStarChapter: true,
-    enemies: [
-      { baseId: 'tuna_knight', level: 25, captureChance: 0.1 },
-      { baseId: 'poison_kraken', level: 25, captureChance: 0.1 },
-    ],
-    boss: { baseId: 'squid_ninja', level: 28, name: 'BOSS: アビスニンジャイカ' },
+    boss: { baseId: 'land_chimera_apex', level: 160, name: 'FINAL GOD: 百獣超越神キマイラ＆海神龍オロチ' },
     starMissions: [
       { type: 'clear', description: 'ステージをクリアする' },
-      { type: 'r_or_lower_only', description: '全員R以下のキャラ編成で勝利' },
-      { type: 'under_time', description: '30秒以内に勝利する', targetValue: 30 },
+      { type: 'under_time', description: '70秒以内に勝利する', targetValue: 70 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
     ],
-    rewards: { coins: 10000, pearls: 800, foodId: 'golden_caviar' },
-  },
-  {
-    id: 'stage_star_2',
-    name: '★-2 虚無の螺旋',
-    area: '【★章】超極ムズ秘境',
-    recommendedLevel: 30,
-    isStarChapter: true,
-    enemies: [
-      { baseId: 'crimson_salmon_dragon', level: 30, captureChance: 0.08 },
-      { baseId: 'volcanic_crab', level: 30, captureChance: 0.08 },
-    ],
-    boss: { baseId: 'mecha_megalodon', level: 35, name: 'BOSS: メガロドン・ゼロ' },
-    starMissions: [
-      { type: 'clear', description: 'ステージをクリアする' },
-      { type: 'no_soultimate', description: '必殺技を使わずに勝利する' },
-      { type: 'mono_element', description: '水属性のみの編成で勝利', targetElement: 'water' },
-    ],
-    rewards: { coins: 15000, pearls: 1200, foodId: 'golden_caviar' },
-  },
-  {
-    id: 'stage_star_boss',
-    name: '★-3 終焉の魔海皇（★集めで弱体化！）',
-    area: '【★章】超極ムズ秘境',
-    recommendedLevel: 40,
-    isStarChapter: true,
-    enemies: [
-      { baseId: 'abyssal_leviathan', level: 40, captureChance: 0.05 },
-    ],
-    boss: {
-      baseId: 'ex_ancient_kraken_god',
-      level: 50,
-      name: 'BOSS: 魔海皇オメガクラーケン (極強)',
-      isStarBoss: true,
-    },
-    starMissions: [
-      { type: 'clear', description: 'ステージをクリアする' },
-      { type: 'no_faint', description: '1体も倒されずに勝利する' },
-      { type: 'soultimate_count', description: '必殺技を5回以上発動して勝利', targetValue: 5 },
-    ],
-    rewards: { coins: 50000, pearls: 3000, foodId: 'cosmic_jelly' },
+    rewards: { coins: 200000, pearls: 25000, foodId: 'cosmic_jelly' },
   },
 
-  // リリリース記念特別イベントステージ
+  // ============================================================
+  // 🌟 リリース記念 & レイド特別ステージ
+  // ============================================================
   {
     id: 'stage_release_memorial',
     name: '【リリース記念】ツナボーイLv.500降臨！',
-    area: 'スペシャルイベント',
+    area: '特別記念イベント',
+    recommendedLevel: 500,
+    enemies: [
+      { baseId: 'tuna_recruit', level: 500, captureChance: 0.1 },
+      { baseId: 'shrimp_boxer', level: 500, captureChance: 0.1 },
+    ],
+    boss: { baseId: 'tuna_recruit', level: 500, name: '神速の黄金ツナボーイ Lv.500' },
+    starMissions: [
+      { type: 'clear', description: '伝説のツナボーイに勝利する' },
+      { type: 'under_time', description: '60秒以内に撃破する', targetValue: 60 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 500000, pearls: 50000, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_raid_boss',
+    name: 'EX レイドボス: 覚醒クラーケン大決戦',
+    area: 'ワールドレイド',
     recommendedLevel: 50,
     enemies: [
-      { baseId: 'tuna_recruit', level: 100, captureChance: 0.2 },
-      { baseId: 'tuna_recruit', level: 200, captureChance: 0.15 },
+      { baseId: 'abyss_kraken', level: 50, captureChance: 0.05 },
+      { baseId: 'megalodon_dread', level: 50, captureChance: 0.05 },
     ],
-    boss: {
-      baseId: 'tuna_recruit',
-      level: 500,
-      name: 'BOSS: 【伝説の極致】ツナボーイ Lv.500',
-    },
-    starMissions: [
-      { type: 'clear', description: 'ステージをクリアする' },
-      { type: 'no_faint', description: '1体も倒されずに勝利する' },
-      { type: 'under_time', description: '60秒以内に勝利する', targetValue: 60 },
-    ],
-    rewards: { coins: 100000, pearls: 5000, foodId: 'golden_shrimp' },
+    boss: { baseId: 'abyss_kraken', level: 60, name: 'RAID BOSS: 覚醒クラーケン' },
+    rewards: { coins: 50000, pearls: 3000, foodId: 'golden_caviar' },
   },
 ];
