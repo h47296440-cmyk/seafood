@@ -42,6 +42,7 @@ import { PvpArenaModal } from './components/PvpArenaModal';
 import { DisassemblerModal } from './components/DisassemblerModal';
 import { ArtifactsModal } from './components/ArtifactsModal';
 import { DevilPactModal } from './components/DevilPactModal';
+import { P2pBattleModal } from './components/P2pBattleModal';
 
 export default function App() {
   const [playerState, setPlayerState] = useState<PlayerState>(() => loadPlayerState());
@@ -1062,6 +1063,19 @@ export default function App() {
         <DevilPactModal
           playerState={playerState}
           onSetDevilPact={handleSetDevilPact}
+          onClose={() => setActiveModal(null)}
+        />
+      )}
+
+      {activeModal === 'p2p_battle' && (
+        <P2pBattleModal
+          playerState={playerState}
+          onRewardCoins={(amount) =>
+            updateState((prev) => ({ ...prev, coins: prev.coins + amount }))
+          }
+          onRewardPearls={(amount) =>
+            updateState((prev) => ({ ...prev, pearls: prev.pearls + amount }))
+          }
           onClose={() => setActiveModal(null)}
         />
       )}

@@ -66,6 +66,14 @@ export const WORLDS_CONFIG = [
     bgGradient: 'from-slate-950 via-purple-950 to-pink-950',
     primaryColor: '#ec4899',
   },
+  {
+    id: 'world_collab_pacman',
+    name: 'ワールド 8: 🟡 PAC-MAN (パックマン) 特設コラボ迷宮',
+    subTitle: 'ネオンの迷路とゴーストが徘徊する暴食の宴',
+    theme: 'cosmic' as const,
+    bgGradient: 'from-amber-950 via-slate-950 to-blue-950',
+    primaryColor: '#facc15',
+  },
 ];
 
 export const STAGES_DATABASE: (Stage & {
@@ -606,6 +614,90 @@ export const STAGES_DATABASE: (Stage & {
       { type: 'no_faint', description: '1体も倒されずに勝利' },
     ],
     rewards: { coins: 200000, pearls: 25000, foodId: 'cosmic_jelly' },
+  },
+
+  // ============================================================
+  // 🟡 WORLD 8: PAC-MAN コラボ特設迷宮 (Collab Special Maze)
+  // ============================================================
+  {
+    id: 'stage_pacman_1',
+    worldId: 'world_collab_pacman',
+    pos: { x: 15, y: 70 },
+    connections: ['stage_pacman_2'],
+    name: '8-1 ネオンメイズ・迷路の侵入路 🟡',
+    area: 'W8: PAC-MAN コラボ迷宮',
+    recommendedLevel: 25,
+    enemies: [
+      { baseId: 'pacman_clyde', level: 24, captureChance: 0.35 },
+      { baseId: 'pacman_inky', level: 25, captureChance: 0.35 },
+    ],
+    boss: { baseId: 'pacman_blinky', level: 28, name: 'BOSS: アカベエ (Blinky)' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'under_time', description: '45秒以内にクリア', targetValue: 45 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 8000, pearls: 1200, foodId: 'golden_shrimp' },
+  },
+  {
+    id: 'stage_pacman_2',
+    worldId: 'world_collab_pacman',
+    pos: { x: 40, y: 40 },
+    connections: ['stage_pacman_3'],
+    name: '8-2 ゴーストパニック回廊 👻',
+    area: 'W8: PAC-MAN コラボ迷宮',
+    recommendedLevel: 35,
+    enemies: [
+      { baseId: 'pacman_pinky', level: 34, captureChance: 0.3 },
+      { baseId: 'pacman_scared_ghost', level: 35, captureChance: 0.4 },
+    ],
+    boss: { baseId: 'pacman_blinky', level: 40, name: 'BOSS: 急襲アカベエ ＆ ピンキー' },
+    starMissions: [
+      { type: 'clear', description: 'ステージをクリアする' },
+      { type: 'soultimate_count', description: '必殺技を2回以上発動', targetValue: 2 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 15000, pearls: 2500, foodId: 'golden_shrimp' },
+  },
+  {
+    id: 'stage_pacman_3',
+    worldId: 'world_collab_pacman',
+    pos: { x: 65, y: 65 },
+    connections: ['stage_pacman_ex'],
+    name: '8-3 パワーエサの祭壇 🟡',
+    area: 'W8: PAC-MAN コラボ迷宮',
+    recommendedLevel: 50,
+    enemies: [
+      { baseId: 'pacman_blinky', level: 48, captureChance: 0.25 },
+      { baseId: 'pacman_pinky', level: 48, captureChance: 0.25 },
+    ],
+    boss: { baseId: 'pacman_hero', level: 55, name: 'LEGEND BOSS: 【コラボ】パックマン' },
+    starMissions: [
+      { type: 'clear', description: 'パックマンに勝利する' },
+      { type: 'under_time', description: '60秒以内に勝利', targetValue: 60 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 35000, pearls: 5000, foodId: 'cosmic_jelly' },
+  },
+  {
+    id: 'stage_pacman_ex',
+    worldId: 'world_collab_pacman',
+    pos: { x: 88, y: 35 },
+    isBossStage: true,
+    name: '8-EX 暴食終極神殿・スーパーパックマン 👑',
+    area: 'W8: PAC-MAN コラボ迷宮',
+    recommendedLevel: 80,
+    enemies: [
+      { baseId: 'pacman_hero', level: 75, captureChance: 0.15 },
+      { baseId: 'pacman_blinky', level: 78, captureChance: 0.2 },
+    ],
+    boss: { baseId: 'pacman_god', level: 90, name: 'EX BOSS: 【コラボEX】スーパー・パックマン神' },
+    starMissions: [
+      { type: 'clear', description: 'スーパー・パックマン神を撃破する' },
+      { type: 'under_time', description: '90秒以内に勝利', targetValue: 90 },
+      { type: 'no_faint', description: '1体も倒されずに勝利' },
+    ],
+    rewards: { coins: 100000, pearls: 15000, foodId: 'cosmic_jelly' },
   },
 
   // ============================================================

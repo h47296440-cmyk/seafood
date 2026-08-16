@@ -141,6 +141,51 @@ export const HomeScreen: React.FC<Props> = ({
         </button>
       </div>
 
+      {/* 🌐 P2P Online Battle & 🟡 Pac-Man Collab Highlights */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        {/* P2P WebRTC Battle */}
+        <button
+          onClick={() => onOpenModal('p2p_battle')}
+          className="p-3.5 rounded-3xl bg-gradient-to-r from-sky-900 via-indigo-950 to-blue-900 border border-sky-400/50 text-white shadow-lg flex items-center justify-between group active:scale-95 transition text-left cursor-pointer"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="text-2xl p-2 bg-sky-500/20 rounded-2xl border border-sky-400/30 group-hover:scale-110 transition-transform">
+              🌐
+            </span>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-black text-sky-300">P2Pオンライン対戦</span>
+                <span className="text-[9px] bg-emerald-500 text-white font-extrabold px-1.5 py-0.2 rounded-full animate-pulse">
+                  通信バトル
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-300">合言葉で友達とWebRTCリアルタイム勝負！</p>
+            </div>
+          </div>
+        </button>
+
+        {/* PAC-MAN Collab Event */}
+        <button
+          onClick={() => onNavigateTab('battle')}
+          className="p-3.5 rounded-3xl bg-gradient-to-r from-amber-950 via-slate-900 to-yellow-950 border border-amber-400/50 text-white shadow-lg flex items-center justify-between group active:scale-95 transition text-left cursor-pointer"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="text-2xl p-2 bg-amber-500/20 rounded-2xl border border-amber-400/30 group-hover:scale-110 transition-transform">
+              🟡
+            </span>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs font-black text-amber-300">パックマンコラボ開催！</span>
+                <span className="text-[9px] bg-amber-500 text-slate-950 font-black px-1.5 py-0.2 rounded-full">
+                  特設W8
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-300">迷宮でパックマン＆ゴーストを仲間に！</p>
+            </div>
+          </div>
+        </button>
+      </div>
+
       {/* Yo-kai Style Wheel Team Setup (前衛3体 & 後衛3体) */}
       <div className="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-3">
         <div className="flex items-center justify-between">

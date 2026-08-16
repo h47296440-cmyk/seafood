@@ -175,7 +175,6 @@ export const CreatureAvatar: React.FC<Props> = ({
         );
 
       case 'whale':
-      case 'god_whale':
         return (
           <g>
             <ellipse cx="50" cy="50" rx="36" ry="24" fill="#0284c7" stroke="#075985" strokeWidth="2.5" />
@@ -183,6 +182,35 @@ export const CreatureAvatar: React.FC<Props> = ({
             <path d="M50,26 Q50,10 42,12 Q50,8 58,12 Z" fill="#38bdf8" />
             <circle cx="72" cy="45" r="5" fill="#ffffff" />
             <circle cx="74" cy="45" r="2.5" fill="#000000" />
+            <path d="M72,55 Q78,57 82,53" fill="none" stroke="#075985" strokeWidth="2" strokeLinecap="round" />
+          </g>
+        );
+
+      case 'god_whale':
+        return (
+          <g>
+            {/* Poseidon Sea God Aura */}
+            <circle cx="50" cy="50" r="44" fill="#0284c7" opacity="0.15" />
+            {/* Divine Whale Body */}
+            <ellipse cx="50" cy="52" rx="38" ry="26" fill="#0369a1" stroke="#082f49" strokeWidth="2.5" />
+            {/* Golden Belly Contour */}
+            <path d="M22,58 Q50,78 82,58 Q50,68 22,58 Z" fill="#38bdf8" opacity="0.6" />
+            {/* Tail Flukes */}
+            <path d="M14,52 L2,32 Q10,52 4,68 Z" fill="#0284c7" stroke="#082f49" strokeWidth="2" />
+            {/* Majestic Poseidon Golden Crown & Trident Crest */}
+            <path d="M60,26 L66,10 L72,20 L78,6 L84,20 L90,10 L96,26 Z" fill="#fbbf24" stroke="#b45309" strokeWidth="1.8" />
+            <circle cx="78" cy="18" r="2.5" fill="#38bdf8" />
+            {/* Sea God Water Fountain Spout with Gold Sparkles */}
+            <path d="M48,26 Q40,6 30,12 M48,26 Q50,4 52,2 M48,26 Q60,6 68,14" fill="none" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="30" cy="10" r="1.5" fill="#fef08a" />
+            <circle cx="52" cy="2" r="2" fill="#fef08a" />
+            <circle cx="68" cy="12" r="1.5" fill="#fef08a" />
+            {/* Noble Glowing Eye */}
+            <circle cx="74" cy="46" r="6" fill="#fef08a" stroke="#d97706" strokeWidth="1.5" />
+            <circle cx="76" cy="46" r="3" fill="#0f172a" />
+            <circle cx="77" cy="45" r="1" fill="#ffffff" />
+            {/* Divine Trident Mark on Body */}
+            <path d="M45,46 L55,46 M50,40 L50,56 M44,40 L44,46 M56,40 L56,46" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" />
           </g>
         );
 
@@ -217,11 +245,154 @@ export const CreatureAvatar: React.FC<Props> = ({
       case 'leviathan':
         return (
           <g>
-            <path d="M15,75 Q40,15 65,65 T95,30" fill="none" stroke="#0284c7" strokeWidth="18" strokeLinecap="round" />
-            <path d="M15,75 Q40,15 65,65 T95,30" fill="none" stroke="#38bdf8" strokeWidth="6" strokeLinecap="round" />
-            <path d="M85,15 L95,30 L80,35 Z" fill="#f59e0b" stroke="#b45309" strokeWidth="2" />
-            <circle cx="88" cy="28" r="4" fill="#ffffff" />
-            <circle cx="89" cy="28" r="2" fill="#ef4444" />
+            {/* Serpentine Sea Dragon Body */}
+            <path d="M12,78 Q35,10 65,65 T96,28" fill="none" stroke="#0369a1" strokeWidth="20" strokeLinecap="round" />
+            <path d="M12,78 Q35,10 65,65 T96,28" fill="none" stroke="#38bdf8" strokeWidth="8" strokeLinecap="round" />
+            {/* Dragon Dorsal Fins */}
+            <polygon points="35,30 40,15 48,32" fill="#0284c7" stroke="#082f49" strokeWidth="1.5" />
+            <polygon points="55,42 62,25 68,46" fill="#0284c7" stroke="#082f49" strokeWidth="1.5" />
+            {/* Dragon Horns & Head */}
+            <path d="M82,14 Q88,2 96,6 Q90,18 86,24" fill="#fbbf24" stroke="#b45309" strokeWidth="1.5" />
+            <path d="M78,22 Q82,8 88,14" fill="#fbbf24" stroke="#b45309" strokeWidth="1.5" />
+            {/* Glowing Dragon Eyes */}
+            <circle cx="90" cy="24" r="4.5" fill="#ef4444" stroke="#7f1d1d" strokeWidth="1" />
+            <circle cx="91" cy="24" r="2" fill="#fef08a" />
+            {/* Azure Mystic Breath Wisps */}
+            <path d="M96,30 Q100,28 98,36" stroke="#67e8f9" strokeWidth="2" fill="none" />
+          </g>
+        );
+
+      // ----------------- 🟡 PAC-MAN コラボ (PAC-MAN Collaboration) -----------------
+      case 'pacman':
+      case 'pacman_hero':
+        return (
+          <g>
+            {/* Glowing Yellow Arcade Sphere */}
+            <circle cx="48" cy="50" r="38" fill="#facc15" stroke="#ca8a04" strokeWidth="2" />
+            {/* Classic PAC-MAN Mouth cutout */}
+            <path d="M48,50 L84,30 A38,38 0 0,0 84,70 Z" fill="#0f172a" />
+            {/* Cute Eye & Highlight */}
+            <circle cx="48" cy="30" r="5" fill="#0f172a" />
+            <circle cx="50" cy="28" r="1.5" fill="#ffffff" />
+            {/* Power Pellet in front */}
+            <circle cx="86" cy="50" r="6" fill="#fef08a" stroke="#eab308" strokeWidth="1.5" className="animate-ping" />
+            <circle cx="86" cy="50" r="4.5" fill="#ffffff" />
+          </g>
+        );
+
+      case 'pacman_god':
+      case 'pacman_super':
+        return (
+          <g>
+            {/* Super Cosmic Aura */}
+            <circle cx="48" cy="50" r="44" fill="#fde047" opacity="0.3" />
+            <path d="M48,6 L54,20 L68,20 L56,30 L60,44 L48,34 L36,44 L40,30 L28,20 L42,20 Z" fill="#fbbf24" opacity="0.4" />
+            {/* Super Pac-Man Golden Body */}
+            <circle cx="48" cy="50" r="38" fill="#facc15" stroke="#ca8a04" strokeWidth="2.5" />
+            <path d="M48,50 L84,28 A38,38 0 0,0 84,72 Z" fill="#0f172a" />
+            {/* Superhero Mask / Eyes */}
+            <circle cx="46" cy="30" r="6" fill="#38bdf8" stroke="#0284c7" strokeWidth="1.5" />
+            <circle cx="48" cy="29" r="2.5" fill="#ffffff" />
+            {/* Super Power Aura Pellet */}
+            <circle cx="88" cy="50" r="7" fill="#f43f5e" stroke="#ffe4e6" strokeWidth="2" />
+            <circle cx="88" cy="50" r="4" fill="#ffffff" />
+            {/* Cosmic Energy Sparkles */}
+            <polygon points="20,20 23,26 30,28 23,30 20,36 17,30 10,28 17,26" fill="#67e8f9" />
+          </g>
+        );
+
+      case 'pacman_blinky':
+        return (
+          <g>
+            {/* Blinky (Red Ghost) Body */}
+            <path
+              d="M20,50 C20,25 80,25 80,50 L80,82 L70,72 L60,82 L50,72 L40,82 L30,72 L20,82 Z"
+              fill="#ef4444"
+              stroke="#991b1b"
+              strokeWidth="2.5"
+            />
+            {/* Big Classic Ghost Eyes (Looking Right) */}
+            <ellipse cx="44" cy="44" rx="8" ry="10" fill="#ffffff" />
+            <ellipse cx="66" cy="44" rx="8" ry="10" fill="#ffffff" />
+            {/* Blue Pupils */}
+            <circle cx="47" cy="44" r="4.5" fill="#2563eb" />
+            <circle cx="69" cy="44" r="4.5" fill="#2563eb" />
+          </g>
+        );
+
+      case 'pacman_pinky':
+        return (
+          <g>
+            {/* Pinky (Pink Ghost) Body */}
+            <path
+              d="M20,50 C20,25 80,25 80,50 L80,82 L70,72 L60,82 L50,72 L40,82 L30,72 L20,82 Z"
+              fill="#f472b6"
+              stroke="#db2777"
+              strokeWidth="2.5"
+            />
+            {/* Cute Eyes (Looking Up/Left) */}
+            <ellipse cx="40" cy="44" rx="8" ry="10" fill="#ffffff" />
+            <ellipse cx="62" cy="44" rx="8" ry="10" fill="#ffffff" />
+            <circle cx="39" cy="40" r="4.5" fill="#2563eb" />
+            <circle cx="61" cy="40" r="4.5" fill="#2563eb" />
+            {/* Blush */}
+            <circle cx="28" cy="56" r="3.5" fill="#f43f5e" opacity="0.6" />
+            <circle cx="74" cy="56" r="3.5" fill="#f43f5e" opacity="0.6" />
+          </g>
+        );
+
+      case 'pacman_inky':
+        return (
+          <g>
+            {/* Inky (Cyan Ghost) Body */}
+            <path
+              d="M20,50 C20,25 80,25 80,50 L80,82 L70,72 L60,82 L50,72 L40,82 L30,72 L20,82 Z"
+              fill="#38bdf8"
+              stroke="#0284c7"
+              strokeWidth="2.5"
+            />
+            {/* Timid Eyes (Looking Down) */}
+            <ellipse cx="42" cy="46" rx="8" ry="10" fill="#ffffff" />
+            <ellipse cx="64" cy="46" rx="8" ry="10" fill="#ffffff" />
+            <circle cx="42" cy="50" r="4.5" fill="#1d4ed8" />
+            <circle cx="64" cy="50" r="4.5" fill="#1d4ed8" />
+          </g>
+        );
+
+      case 'pacman_clyde':
+        return (
+          <g>
+            {/* Clyde (Orange Ghost) Body */}
+            <path
+              d="M20,50 C20,25 80,25 80,50 L80,82 L70,72 L60,82 L50,72 L40,82 L30,72 L20,82 Z"
+              fill="#fb923c"
+              stroke="#c2410c"
+              strokeWidth="2.5"
+            />
+            {/* Whimsical Eyes (Looking Left) */}
+            <ellipse cx="38" cy="44" rx="8" ry="10" fill="#ffffff" />
+            <ellipse cx="60" cy="44" rx="8" ry="10" fill="#ffffff" />
+            <circle cx="34" cy="44" r="4.5" fill="#2563eb" />
+            <circle cx="56" cy="44" r="4.5" fill="#2563eb" />
+          </g>
+        );
+
+      case 'pacman_ghost':
+      case 'pacman_scared':
+        return (
+          <g>
+            {/* Scared / Vulnerable Blue Ghost */}
+            <path
+              d="M20,50 C20,25 80,25 80,50 L80,82 L70,72 L60,82 L50,72 L40,82 L30,72 L20,82 Z"
+              fill="#1e3a8a"
+              stroke="#60a5fa"
+              strokeWidth="2.5"
+            />
+            {/* Freaked Eyes */}
+            <rect x="36" y="38" width="6" height="8" fill="#fde047" />
+            <rect x="58" y="38" width="6" height="8" fill="#fde047" />
+            {/* Squiggly Mouth */}
+            <path d="M32,60 L40,56 L48,60 L56,56 L64,60 L70,56" fill="none" stroke="#fde047" strokeWidth="2.5" />
           </g>
         );
 

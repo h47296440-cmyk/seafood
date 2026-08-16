@@ -38,8 +38,13 @@ export const WorldStageMap: React.FC<Props> = ({
 
   // Determine which stages are unlocked
   const isStageUnlocked = (stageId: string): boolean => {
-    // 1-1 is always unlocked
-    if (stageId === 'stage_1_1' || stageId === 'stage_release_memorial') return true;
+    // 1-1, Memorial, and Pac-Man Collab 8-1 are always unlocked
+    if (
+      stageId === 'stage_1_1' ||
+      stageId === 'stage_release_memorial' ||
+      stageId === 'stage_pacman_1'
+    )
+      return true;
 
     // Find the stage
     const currentStage = STAGES_DATABASE.find((s) => s.id === stageId);
@@ -61,6 +66,7 @@ export const WorldStageMap: React.FC<Props> = ({
       if (stageId === 'stage_5_1') return playerState.clearedStages?.includes('stage_4_4') ?? false;
       if (stageId === 'stage_6_1') return playerState.clearedStages?.includes('stage_5_3') ?? false;
       if (stageId === 'stage_7_1') return playerState.clearedStages?.includes('stage_6_3') ?? false;
+      if (stageId === 'stage_pacman_1') return true;
       return false;
     }
 
